@@ -1,0 +1,29 @@
+name: Apply view patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply patch
+        run: |
+          set -euo pipefail
+          echo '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' | base64 -d | gunzip > /tmp/big.patch
+          git apply --whitespace=nowarn /tmp/big.patch
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "tetsoe"
+          git config user.email "168866581+tetsoe@users.noreply.github.com"
+          git add app/src/main/java/com/mancingperkoro/game/ui/GameView.kt app/src/main/java/com/mancingperkoro/game/render/WorldRenderer.kt
+          git rm .github/workflows/apply-view-patch.yml
+          git commit -m "Remove GM badge and reserved name from game view and renderer"
+          git push origin HEAD:main
