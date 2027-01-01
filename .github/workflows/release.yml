@@ -6,6 +6,9 @@ on:
       - 'v*'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,6 +24,13 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Prepare debug keystore
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
 
       - name: Install Godot
         run: |
@@ -62,13 +72,9 @@ jobs:
             Fitur utama:
             - Buat karakter saat daftar dengan pilihan gender, kulit, rambut, wajah, baju
             - Sprite karakter utuh 4 arah dengan animasi jalan
-            - Peta kolam, kota, dan ladang dengan aset tile
-            - Menu Peta untuk pindah area
-            - Panel dan tombol menggunakan aset UI
-            - Chat bubble menyesuaikan panjang teks
-            - Judul hanya tampil di profil
-            - Suara dan animasi dasar
-            - Peta Rumah dan toko perabot dihapus
-            - Item tampilan khusus gender, server menolak pembelian yang tidak sesuai
+            - Peta kolam, kota, ladang dengan aset
+            - Menu peta untuk pindah area
+            - Chat, toko, inventory
+            - Suara dan animasi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
