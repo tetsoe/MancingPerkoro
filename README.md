@@ -18,6 +18,7 @@ The game text is written in casual Indonesian.
 - Nine fish species unlocked by fishing level, XP and level-ups, titles, a fish basket
   that grows with level, selling the whole basket for money, and a Gudang for items.
 - Account with username and password only: register and you are in the game at once.
+- Pond chat and tappable player profiles.
 - Lightweight offline fallback: if the server cannot be reached the pond still works
   with a local save and reconnects on its own.
 - Landscape only, edge-anchored HUD scaled from screen height, notch and cutout safe.
@@ -140,7 +141,10 @@ tagged release and an APK on the Releases page.
 
 - Register with username and password only. No other fields, no terms check.
 - Server address built into the app.
-- Server and app cleaned up: every account is a normal account, no special names.
+
+### v0.1.2 - Pond chat and moderation (done)
+
+- Pond chat, player profiles and moderation tools checked on the server.
 
 ### v0.2.0 - Rods and storage
 

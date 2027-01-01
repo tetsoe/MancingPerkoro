@@ -8,6 +8,7 @@ import com.mancingperkoro.game.net.Protocol
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,7 +36,7 @@ class ProtocolTest {
         val you = PlayerState(username = "Budi", level = 2, xp = 10, money = 300).toJson()
         val players = JSONArray()
             .put(JSONObject().put("n", "Sari").put("x", 800).put("y", 900).put("d", 1).put("a", 0))
-            .put(JSONObject().put("n", "Andi_Mancing").put("x", 850).put("y", 1000).put("d", -1).put("a", 2))
+            .put(JSONObject().put("n", "Andi_Mancing").put("x", 850).put("y", 1000).put("d", -1).put("a", 2).put("g", true))
         val msg = JSONObject().put("t", "welcome").put("you", you).put("players", players).put("online", 3)
         val w = Protocol.parseWelcome(msg)
         assertNotNull(w.player)
@@ -45,6 +46,8 @@ class ProtocolTest {
         val other = w.players.first { it.name == "Andi_Mancing" }
         assertEquals(2, other.act)
         assertEquals(-1, other.dir)
+        assertTrue(other.gm)
+        assertFalse(w.players.first { it.name == "Sari" }.gm)
     }
 
     @Test
@@ -78,6 +81,39 @@ class ProtocolTest {
         assertEquals("Pemancing", list[0].name)
         assertTrue(list[0].y > 0f)
         assertEquals(RemotePlayer("x", 1f, 2f).name, list[0].let { "x" })
+    }
+
+    @Test
+    fun gmFlagAndMuteRoundTripInPlayerState() {
+        val s = PlayerState(username = "Ko_Tetsoe", isGm = true, mutedUntil = 123456L)
+        val copy = PlayerState.fromJson(JSONObject(s.toJson().toString()))
+        assertTrue(copy.isGm)
+        assertEquals(123456L, copy.mutedUntil)
+        assertFalse(PlayerState.fromJson(JSONObject()).isGm)
+    }
+
+    @Test
+    fun chatAndGmListPayloadsParse() {
+        val chat = Protocol.parseChat(JSONObject().put("from", "Ko_Tetsoe").put("gm", true).put("msg", "halo"))
+        assertEquals("Ko_Tetsoe", chat.from)
+        assertTrue(chat.isGm)
+        assertEquals("halo", chat.text)
+        val list = Protocol.parseGmList(
+            JSONObject().put(
+                "players",
+                JSONArray()
+                    .put(JSONObject().put("n", "Budi").put("online", true).put("muted", 0).put("banned", false))
+                    .put(JSONObject().put("n", "Sari").put("online", false).put("muted", 5).put("banned", true))
+            )
+        )
+        assertEquals(2, list.size)
+        assertTrue(list[0].online)
+        assertFalse(list[0].banned)
+        assertEquals(5, list[1].mutedMinutes)
+        assertTrue(list[1].banned)
+        assertEquals("ban", Protocol.gmMessage("ban", "Sari").getString("action"))
+        assertEquals("Sari", Protocol.gmMessage("ban", "Sari").getString("target"))
+        assertEquals("halo", Protocol.chatMessage("halo").getString("msg"))
     }
 
     @Test

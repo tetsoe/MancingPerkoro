@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
 class RoomSocket(base: String, token: String) {
     interface Listener {
         fun onMessage(msg: JSONObject)
-        fun onClosed(reason: String)
+        fun onClosed(reason: String, code: Int)
     }
 
     private val url = Api.wsUrl(base, token)
@@ -35,11 +35,11 @@ class RoomSocket(base: String, token: String) {
             }
 
             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                if (!closed) listener.onClosed(reason.ifBlank { "closed" })
+                if (!closed) listener.onClosed(reason.ifBlank { "closed" }, code)
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                if (!closed) listener.onClosed(t.message ?: "failure")
+                if (!closed) listener.onClosed(t.message ?: "failure", 0)
             }
         })
     }

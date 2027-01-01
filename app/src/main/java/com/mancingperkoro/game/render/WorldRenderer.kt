@@ -22,7 +22,8 @@ class Actor(
     var dir: Int = 0,
     var act: Int = 0,
     var moving: Boolean = false,
-    var isLocal: Boolean = false
+    var isLocal: Boolean = false,
+    var gm: Boolean = false
 )
 
 data class BobberState(
@@ -472,16 +473,34 @@ class WorldRenderer(private val art: Art) {
             stroke.strokeCap = Paint.Cap.BUTT
         }
 
-        // Name tag.
+        // Name tag, with a small badge in front of the name for moderators.
         val tagY = sy - h - 22f * s
         val label = a.name
         textPaint.textSize = 14f * s
+        val badgeW = if (a.gm) 26f * s else 0f
+        val gap = if (a.gm) 5f * s else 0f
         val tw = textPaint.measureText(label)
-        rect.set(sx - tw / 2f - 12f * s, tagY - 15f * s, sx + tw / 2f + 12f * s, tagY + 7f * s)
+        val totalW = badgeW + gap + tw
+        rect.set(sx - totalW / 2f - 12f * s, tagY - 15f * s, sx + totalW / 2f + 12f * s, tagY + 7f * s)
         paint.color = if (a.isLocal) Color.argb(215, 20, 70, 95) else Color.argb(160, 18, 32, 40)
         canvas.drawRoundRect(rect, 10f * s, 10f * s, paint)
-        textPaint.color = if (a.isLocal) Color.parseColor("#FFE9A8") else Color.WHITE
-        canvas.drawText(label, sx, tagY, textPaint)
+        if (a.gm) {
+            val bx = sx - totalW / 2f
+            rect.set(bx, tagY - 9f * s, bx + badgeW, tagY + 5f * s)
+            paint.color = Color.parseColor("#F2C14E")
+            canvas.drawRoundRect(rect, 4f * s, 4f * s, paint)
+            textPaint.color = Color.parseColor("#3A2200")
+            textPaint.textSize = 10f * s
+            canvas.drawText("GM", bx + badgeW / 2f, tagY + 1.5f * s, textPaint)
+            textPaint.textSize = 14f * s
+            textPaint.textAlign = Paint.Align.LEFT
+            textPaint.color = if (a.isLocal) Color.parseColor("#FFE9A8") else Color.WHITE
+            canvas.drawText(label, bx + badgeW + gap, tagY, textPaint)
+            textPaint.textAlign = Paint.Align.CENTER
+        } else {
+            textPaint.color = if (a.isLocal) Color.parseColor("#FFE9A8") else Color.WHITE
+            canvas.drawText(label, sx, tagY, textPaint)
+        }
     }
 
     private fun shirtColor(a: Actor): Int {

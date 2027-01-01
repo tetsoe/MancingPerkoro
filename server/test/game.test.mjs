@@ -6,6 +6,7 @@ import {
   applyXp,
   basketCapacity,
   defaultPlayer,
+  isOwnerName,
   rollFish,
   sellBasket,
   titleFor,
@@ -31,6 +32,19 @@ test("new player starts with nothing but a rod and bait", () => {
   assert.equal(p.items["Umpan Cacing"], 20);
   assert.equal(p.items["Joran Bambu"], 1);
   assert.equal(p.partner, null);
+  assert.equal(p.gm, false);
+  assert.equal(p.mutedUntil, 0);
+  assert.equal(p.banned, false);
+});
+
+test("the owner username is recognized without regard to case", () => {
+  assert.ok(isOwnerName("Ko_Tetsoe"));
+  assert.ok(isOwnerName("ko_tetsoe"));
+  assert.ok(isOwnerName("KO_TETSOE"));
+  assert.ok(!isOwnerName("Ko_Tetsoe2"));
+  assert.ok(!isOwnerName("Budi_01"));
+  assert.ok(!isOwnerName(""));
+  assert.ok(!isOwnerName(null));
 });
 
 test("usernames are 3-16 letters, digits or underscore", () => {

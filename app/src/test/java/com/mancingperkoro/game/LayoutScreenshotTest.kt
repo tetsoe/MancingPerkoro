@@ -85,7 +85,12 @@ class LayoutScreenshotTest {
         assertInside(hud.profile, sl, st, sr, sb, w, h, "$label profile")
         assertInside(hud.basketBtn, sl, st, sr, sb, w, h, "$label basketBtn")
         assertInside(hud.storageBtn, sl, st, sr, sb, w, h, "$label storageBtn")
+        assertInside(hud.chatBtn, sl, st, sr, sb, w, h, "$label chatBtn")
+        assertInside(hud.gmBtn, sl, st, sr, sb, w, h, "$label gmBtn")
         assertInside(hud.connPill, sl, st, sr, sb, w, h, "$label connPill")
+        assertNoOverlap(hud.profile, hud.chatBtn, "$label profile/chat")
+        assertNoOverlap(hud.chatBtn, hud.gmBtn, "$label chat/gm")
+        assertNoOverlap(hud.gmBtn, hud.basketBtn, "$label gm/basket")
         assertNoOverlap(hud.profile, hud.basketBtn, "$label profile/basket")
         assertNoOverlap(hud.profile, hud.storageBtn, "$label profile/storage")
         assertNoOverlap(hud.basketBtn, hud.storageBtn, "$label basket/storage")
@@ -121,6 +126,23 @@ class LayoutScreenshotTest {
         checkGameLayout(v, 1280, 720, 0, 0, 0, 0, "1280x720")
         renderGame("game_1280x720_basket.png", 1280, 720) { it.setPanelForPreview(true) }
         renderGame("game_1280x720_storage.png", 1280, 720) { it.setPanelForPreview(false) }
+    }
+
+    @Test
+    fun gmPanelAndChatFitInsideTheSafeArea() {
+        val v = renderGame("game_1280x720_gm.png", 1280, 720) { view ->
+            view.seedPreviewPlayer(username = "Ko_Tetsoe", gm = true)
+            view.addChatForPreview("Sari_Ngelem", false, "halo semua, ikan lagi galak!")
+            view.addChatForPreview("Ko_Tetsoe", true, "siap, mantau kolam dulu ya")
+            view.setGmPanelForPreview()
+        }
+        checkGameLayout(v, 1280, 720, 0, 0, 0, 0, "gm")
+        val chatView = renderGame("game_1280x720_chat.png", 1280, 720) { view ->
+            view.seedPreviewPlayer()
+            view.addChatForPreview("Sari_Ngelem", false, "halo semua, ikan lagi galak!")
+            view.addChatForPreview("Ko_Tetsoe", true, "siap, mantau kolam dulu ya")
+        }
+        checkGameLayout(chatView, 1280, 720, 0, 0, 0, 0, "chat")
     }
 
     @Test

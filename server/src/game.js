@@ -16,6 +16,13 @@ export const FISH = [
 export const USERNAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 export const BASKET_BASE = 8;
 
+// The pond owner's account is recognized by its username alone.
+const OWNER_USERNAME = "ko_tetsoe";
+
+export function isOwnerName(name) {
+  return typeof name === "string" && name.trim().toLowerCase() === OWNER_USERNAME;
+}
+
 export function xpForNext(level) {
   return 60 + (level - 1) * 45;
 }
@@ -39,6 +46,9 @@ export function defaultPlayer() {
     basket: [],
     items: { "Umpan Cacing": 20, "Joran Bambu": 1 },
     rodName: "Joran Bambu",
+    gm: false,
+    mutedUntil: 0,
+    banned: false,
     // Fields kept on the server for later milestones.
     farm: { plots: [], level: 1, xp: 0 },
     house: { items: [], wallpaper: "default", floor: "default" },

@@ -39,7 +39,9 @@ data class PlayerState(
     var money: Int = 0,
     val basket: MutableList<FishCatch> = mutableListOf(),
     val items: LinkedHashMap<String, Int> = linkedMapOf("Umpan Cacing" to 20, "Joran Bambu" to 1),
-    var rodName: String = "Joran Bambu"
+    var rodName: String = "Joran Bambu",
+    var isGm: Boolean = false,
+    var mutedUntil: Long = 0L
 ) {
     fun basketValue(): Int = basket.sumOf { it.value }
 
@@ -56,6 +58,8 @@ data class PlayerState(
             .put("basket", basketJson)
             .put("items", itemsJson)
             .put("rodName", rodName)
+            .put("gm", isGm)
+            .put("mutedUntil", mutedUntil)
     }
 
     fun copyFrom(other: PlayerState) {
@@ -68,6 +72,8 @@ data class PlayerState(
         items.clear()
         items.putAll(other.items)
         rodName = other.rodName
+        isGm = other.isGm
+        mutedUntil = other.mutedUntil
     }
 
     companion object {
@@ -77,6 +83,8 @@ data class PlayerState(
             s.xp = o.optInt("xp", 0)
             s.money = o.optInt("money", 0)
             s.rodName = o.optString("rodName", "Joran Bambu")
+            s.isGm = o.optBoolean("gm", false)
+            s.mutedUntil = o.optLong("mutedUntil", 0L)
             val arr = o.optJSONArray("basket") ?: JSONArray()
             for (i in 0 until arr.length()) s.basket.add(FishCatch.fromJson(arr.getJSONObject(i)))
             val itemsObj = o.optJSONObject("items")
@@ -98,5 +106,13 @@ data class RemotePlayer(
     var x: Float,
     var y: Float,
     var dir: Int = 0,
-    var act: Int = 0
+    var act: Int = 0,
+    val gm: Boolean = false
+)
+
+data class GmPlayer(
+    val name: String,
+    val online: Boolean,
+    val mutedMinutes: Int,
+    val banned: Boolean
 )

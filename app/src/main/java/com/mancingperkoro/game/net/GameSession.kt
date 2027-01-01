@@ -7,6 +7,7 @@ import com.mancingperkoro.game.BuildConfig
 import com.mancingperkoro.game.game.FishTable
 import com.mancingperkoro.game.game.Progression
 import com.mancingperkoro.game.model.FishCatch
+import com.mancingperkoro.game.model.GmPlayer
 import com.mancingperkoro.game.model.PlayerState
 import com.mancingperkoro.game.model.RemotePlayer
 import org.json.JSONObject
@@ -25,7 +26,10 @@ class GameSession(context: Context) {
         data class CatchFull(val message: String) : Event()
         data class Sold(val amount: Int) : Event()
         data class Toast(val message: String) : Event()
+        data class Chat(val from: String, val isGm: Boolean, val text: String) : Event()
+        data class GmList(val players: List<GmPlayer>) : Event()
         object AuthExpired : Event()
+        object Kicked : Event()
     }
 
     private val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -113,18 +117,21 @@ class GameSession(context: Context) {
                 main.post { handleMessage(msg) }
             }
 
-            override fun onClosed(reason: String) {
-                main.post { onSocketClosed() }
+            override fun onClosed(reason: String, code: Int) {
+                main.post { onSocketClosed(code) }
             }
         })
     }
 
-    private fun onSocketClosed() {
+    private fun onSocketClosed(code: Int) {
         if (stopped) return
-        val wasOnline = online
         online = false
         welcomeReceived = false
-        if (wasOnline) emit(Event.ConnectionChanged)
+        if (code == KICK_CODE) {
+            emit(Event.Kicked)
+            return
+        }
+        emit(Event.ConnectionChanged)
         scheduleRetry()
     }
 
@@ -181,6 +188,12 @@ class GameSession(context: Context) {
                 pendingSell = false
                 emit(Event.Sold(amount))
             }
+            "chat" -> {
+                val chat = Protocol.parseChat(msg)
+                if (chat.text.isNotBlank()) emit(Event.Chat(chat.from, chat.isGm, chat.text))
+            }
+            "gm_list" -> emit(Event.GmList(Protocol.parseGmList(msg)))
+            "gm_denied" -> emit(Event.Toast("Aksi itu khusus moderator."))
             "sys" -> emit(Event.Toast(Protocol.errorMessage(msg)))
             "auth" -> {
                 // Token no longer valid: forget it and ask the player to sign in again.
@@ -206,6 +219,19 @@ class GameSession(context: Context) {
 
     fun sendCast() {
         send(Protocol.castMessage())
+    }
+
+    fun sendChat(text: String) {
+        val clean = text.trim()
+        if (clean.isNotEmpty()) send(Protocol.chatMessage(clean))
+    }
+
+    fun requestGmList() {
+        send(Protocol.gmMessage("list"))
+    }
+
+    fun sendGmAction(action: String, target: String = "", minutes: Int = 0) {
+        send(Protocol.gmMessage(action, target, minutes))
     }
 
     /** Called when the local fishing engine landed a fish. */
@@ -276,5 +302,6 @@ class GameSession(context: Context) {
         private const val KEY_USER = "user"
         private const val KEY_PLAYER = "player_json"
         private const val RETRY_MS = 5000L
+        private const val KICK_CODE = 4001
     }
 }

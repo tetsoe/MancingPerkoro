@@ -1,5 +1,6 @@
 package com.mancingperkoro.game.ui
 
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -10,13 +11,16 @@ import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.SystemClock
+import android.text.InputType
 import android.view.MotionEvent
 import android.view.View
+import android.widget.EditText
 import com.mancingperkoro.game.game.FishingEngine
 import com.mancingperkoro.game.game.FishTable
 import com.mancingperkoro.game.game.Phase
 import com.mancingperkoro.game.game.Progression
 import com.mancingperkoro.game.model.FishCatch
+import com.mancingperkoro.game.model.GmPlayer
 import com.mancingperkoro.game.model.PlayerState
 import com.mancingperkoro.game.model.RemotePlayer
 import com.mancingperkoro.game.net.GameSession
@@ -77,7 +81,7 @@ class GameView(context: Context) : View(context) {
     private val remotePos = HashMap<String, FloatArray>()
 
     // UI state.
-    private enum class Panel { NONE, BASKET, STORAGE }
+    private enum class Panel { NONE, BASKET, STORAGE, GM }
     private var panel = Panel.NONE
     private var toastText: String? = null
     private var toastUntil = 0f
@@ -87,6 +91,14 @@ class GameView(context: Context) : View(context) {
     private var catchRequested = false
     private var escapeHandled = false
     private var escapeResetAt = 0f
+
+    private data class ChatLine(val from: String, val isGm: Boolean, val text: String, val until: Float)
+
+    private val chatLines = ArrayList<ChatLine>()
+    private val remoteScreenPos = HashMap<String, FloatArray>()
+    private var gmPlayers: List<GmPlayer> = emptyList()
+    private var profileTarget: RemotePlayer? = null
+    private var profileUntil = 0f
 
     private val bobber = BobberState()
     private val localActor = Actor("", px, py, pDir, 0, false, true)
@@ -132,6 +144,7 @@ class GameView(context: Context) : View(context) {
     private fun onSessionEvent(event: GameSession.Event) {
         val s = session.state
         localActor.name = s.username.ifBlank { localActor.name }
+        localActor.gm = s.isGm
         when (event) {
             is GameSession.Event.ConnectionChanged -> {
                 if (session.online) toast("Nyambung! Selamat mancing, ${s.username}.")
@@ -159,7 +172,17 @@ class GameView(context: Context) : View(context) {
                 invalidate()
             }
             is GameSession.Event.Toast -> toast(event.message)
+            is GameSession.Event.Chat -> {
+                chatLines.add(ChatLine(event.from, event.isGm, event.text, time + 9f))
+                while (chatLines.size > 6) chatLines.removeAt(0)
+                invalidate()
+            }
+            is GameSession.Event.GmList -> {
+                gmPlayers = event.players
+                invalidate()
+            }
             is GameSession.Event.AuthExpired -> onAuthExpired?.invoke()
+            is GameSession.Event.Kicked -> onAuthExpired?.invoke()
             else -> invalidate()
         }
     }
@@ -180,7 +203,9 @@ class GameView(context: Context) : View(context) {
         val joystick: PointF,
         val joystickR: Float,
         val action: PointF,
-        val actionR: Float
+        val actionR: Float,
+        val chatBtn: RectF,
+        val gmBtn: RectF
     )
 
     private fun hudLayout(): HudLayout {
@@ -192,9 +217,11 @@ class GameView(context: Context) : View(context) {
         val storage = RectF(right - 132f * u, safeT + 12f * u, right, safeT + 58f * u)
         val basket = RectF(right - 274f * u, safeT + 12f * u, right - 142f * u, safeT + 58f * u)
         val pill = RectF(right - 200f * u, safeT + 66f * u, right, safeT + 96f * u)
+        val chat = RectF(right - 406f * u, safeT + 12f * u, right - 284f * u, safeT + 58f * u)
+        val gm = RectF(right - 538f * u, safeT + 12f * u, right - 416f * u, safeT + 58f * u)
         val joy = PointF(safeL + 128f * u, h - safeB - 124f * u)
         val action = PointF(w - safeR - 128f * u, h - safeB - 124f * u)
-        return HudLayout(profile, basket, storage, pill, joy, 84f * u, action, 76f * u)
+        return HudLayout(profile, basket, storage, pill, joy, 84f * u, action, 76f * u, chat, gm)
     }
 
     private fun panelRect(): RectF {
@@ -293,8 +320,8 @@ class GameView(context: Context) : View(context) {
         localActor.moving = pMoving
         localActor.isLocal = true
         localActor.name = state.username.ifBlank { localActor.name }
+        localActor.gm = state.isGm
 
-        val interval = 2.8f
         val remoteActors = ArrayList<Actor>(session.others.size)
         for (rp in session.others) {
             if (rp.name.equals(state.username, ignoreCase = true)) continue
@@ -309,13 +336,15 @@ class GameView(context: Context) : View(context) {
             pos[0] += dx * k
             pos[1] += dy * k
             val moving = hypot(dx, dy) > 1.5f
-            remoteActors.add(Actor(rp.name, pos[0], pos[1], rp.dir, rp.act, moving, false))
+            remoteActors.add(Actor(rp.name, pos[0], pos[1], rp.dir, rp.act, moving, false, rp.gm))
+            remoteScreenPos[rp.name] = floatArrayOf(renderer.toScreenX(pos[0]), renderer.toScreenY(pos[1]))
         }
 
         bobber.visible = engine.phase == Phase.WAITING || engine.phase == Phase.BITE || engine.phase == Phase.REELING || engine.phase == Phase.CAUGHT
         bobber.biting = engine.phase == Phase.BITE || engine.phase == Phase.REELING
         bobber.reeling = engine.phase == Phase.REELING
 
+        chatLines.removeAll { time >= it.until }
         renderer.draw(canvas, time, localActor, remoteActors, bobber)
         drawHud(canvas, state)
 
@@ -347,7 +376,12 @@ class GameView(context: Context) : View(context) {
         val name = state.username.ifBlank { "Pemancing" }
         text.color = Color.WHITE
         text.textSize = 17f * u
-        canvas.drawText(ellipsize(name, text, p.width() - 186f * u), p.left + 72f * u, p.top + 26f * u, text)
+        var nameX = p.left + 72f * u
+        if (state.isGm) {
+            drawGmBadge(canvas, nameX, p.top + 12f * u, u)
+            nameX += 38f * u
+        }
+        canvas.drawText(ellipsize(name, text, p.right - 150f * u - nameX), nameX, p.top + 26f * u, text)
         textRegular.color = Color.parseColor("#A9D8EA")
         textRegular.textSize = 12.5f * u
         canvas.drawText(Progression.titleFor(state.level), p.left + 72f * u, p.top + 44f * u, textRegular)
@@ -378,6 +412,8 @@ class GameView(context: Context) : View(context) {
         // ---- top-right buttons
         drawButton(canvas, hud.basketBtn, "Keranjang (${state.basket.size})", 14.5f * u, Color.argb(214, 22, 72, 94), Color.WHITE)
         drawButton(canvas, hud.storageBtn, "Gudang", 14.5f * u, Color.argb(214, 22, 72, 94), Color.WHITE)
+        drawButton(canvas, hud.chatBtn, "Chat", 14.5f * u, Color.argb(214, 22, 72, 94), Color.WHITE)
+        if (state.isGm) drawButton(canvas, hud.gmBtn, "GM", 14.5f * u, Color.parseColor("#9A6B16"), Color.parseColor("#FFF3C4"))
 
         // ---- connection pill
         val online = session.online
@@ -398,6 +434,12 @@ class GameView(context: Context) : View(context) {
         } else {
             drawJoystick(canvas, hud, u)
             drawActionButton(canvas, hud, u, state)
+            drawChat(canvas, u, h)
+            val pt = profileTarget
+            if (pt != null) {
+                if (time < profileUntil) drawProfileCard(canvas, pt, u, w, h)
+                else profileTarget = null
+            }
         }
 
         // ---- popup catch
@@ -424,6 +466,79 @@ class GameView(context: Context) : View(context) {
             text.color = Color.parseColor("#FFF4D6")
             canvas.drawText(shown, w / 2f - tw / 2f, cy + 5f * u, text)
         }
+    }
+
+    private fun drawGmBadge(canvas: Canvas, x: Float, y: Float, u: Float) {
+        val prevAlign = text.textAlign
+        val prevSize = text.textSize
+        val prevColor = text.color
+        rect.set(x, y, x + 32f * u, y + 17f * u)
+        fill.color = Color.parseColor("#F2C14E")
+        canvas.drawRoundRect(rect, 5f * u, 5f * u, fill)
+        text.textAlign = Paint.Align.CENTER
+        text.textSize = 10.5f * u
+        text.color = Color.parseColor("#3A2200")
+        canvas.drawText("GM", rect.centerX(), rect.centerY() + 3.7f * u, text)
+        text.textAlign = prevAlign
+        text.textSize = prevSize
+        text.color = prevColor
+    }
+
+    private fun drawChat(canvas: Canvas, u: Float, h: Float) {
+        if (chatLines.isEmpty()) return
+        val shown = chatLines.takeLast(4)
+        var y = h - safeB - 218f * u
+        for (i in shown.indices.reversed()) {
+            val line = shown[i]
+            text.textAlign = Paint.Align.LEFT
+            text.textSize = 12f * u
+            val badgeW = if (line.isGm) 28f * u else 0f
+            val prefix = if (line.isGm) "" else "${line.from}: "
+            val body = if (line.isGm) ": ${line.text}" else line.text
+            val maxW = min(420f * u, width - safeL - safeR - 320f * u)
+            val full = ellipsize(prefix + line.text, text, maxW - badgeW)
+            val namePart = if (line.isGm) ellipsize(line.from, text, 110f * u) else ""
+            val msgPart = if (line.isGm) ": " + ellipsize(line.text, text, maxW - badgeW - text.measureText(namePart) - 8f * u) else ""
+            val w = if (line.isGm) badgeW + text.measureText(namePart + msgPart) else text.measureText(full)
+            rect.set(safeL + 10f * u, y - 15f * u, safeL + 10f * u + w + 18f * u, y + 6f * u)
+            fill.color = Color.argb(150, 10, 30, 40)
+            canvas.drawRoundRect(rect, 9f * u, 9f * u, fill)
+            var x = safeL + 19f * u
+            if (line.isGm) {
+                drawGmBadge(canvas, x, y - 12f * u, u)
+                x += badgeW + 4f * u
+                text.color = Color.parseColor("#FFE9A8")
+                canvas.drawText(namePart + msgPart, x, y, text)
+            } else {
+                text.color = Color.parseColor("#DCEFF7")
+                canvas.drawText(full, x, y, text)
+            }
+            y -= 24f * u
+        }
+    }
+
+    private fun drawProfileCard(canvas: Canvas, p: RemotePlayer, u: Float, w: Float, h: Float) {
+        val cardW = 300f * u
+        val cardH = 92f * u
+        rect.set(w / 2f - cardW / 2f, h * 0.24f, w / 2f + cardW / 2f, h * 0.24f + cardH)
+        fill.color = Color.argb(240, 13, 45, 58)
+        canvas.drawRoundRect(rect, 16f * u, 16f * u, fill)
+        stroke.color = Color.argb(120, 180, 230, 245)
+        stroke.strokeWidth = 2f * u
+        canvas.drawRoundRect(rect, 16f * u, 16f * u, stroke)
+        text.textAlign = Paint.Align.LEFT
+        text.textSize = 17f * u
+        var x = rect.left + 18f * u
+        if (p.gm) {
+            drawGmBadge(canvas, x, rect.top + 16f * u, u)
+            x += 38f * u
+        }
+        text.color = Color.WHITE
+        canvas.drawText(ellipsize(p.name, text, rect.right - 18f * u - x), x, rect.top + 33f * u, text)
+        textRegular.color = Color.parseColor("#A9D8EA")
+        textRegular.textAlign = Paint.Align.LEFT
+        textRegular.textSize = 12.5f * u
+        canvas.drawText(if (p.act == 0) "Pemancing • lagi santai" else "Pemancing • lagi mancing", rect.left + 18f * u, rect.top + 64f * u, textRegular)
     }
 
     private fun drawCard(canvas: Canvas, r: RectF, radius: Float, color: Int) {
@@ -593,7 +708,11 @@ class GameView(context: Context) : View(context) {
         stroke.strokeWidth = 2f * u
         canvas.drawRoundRect(p, 22f * u, 22f * u, stroke)
 
-        val title = if (panel == Panel.BASKET) "Keranjang Ikan (${state.basket.size}/${Progression.basketCapacity(state.level)})" else "Gudang"
+        val title = when (panel) {
+            Panel.BASKET -> "Keranjang Ikan (${state.basket.size}/${Progression.basketCapacity(state.level)})"
+            Panel.STORAGE -> "Gudang"
+            else -> "Menu GM"
+        }
         text.textAlign = Paint.Align.LEFT
         text.color = Color.parseColor("#FFE9A8")
         text.textSize = 21f * u
@@ -656,6 +775,8 @@ class GameView(context: Context) : View(context) {
             canvas.drawText("Total: ${Progression.formatRupiah(state.basketValue())}", p.left + 152f * u, sell.centerY() + 5f * u, text)
             drawButton(canvas, sell, "Jual Semua", 15f * u, if (canSell) Color.parseColor("#3FA36B") else Color.parseColor("#4C6570"), Color.WHITE)
             drawButton(canvas, closeBtnRect(p), "Tutup", 15f * u, Color.argb(200, 60, 90, 102), Color.WHITE)
+        } else if (panel == Panel.GM) {
+            drawGmPanel(canvas, state, p)
         } else {
             val entries = state.items.entries.toList()
             if (entries.isEmpty()) {
@@ -699,6 +820,99 @@ class GameView(context: Context) : View(context) {
         }
     }
 
+    private class GmRowLayout(
+        val row: RectF,
+        val kick: RectF?,
+        val mute: RectF?,
+        val unmute: RectF?,
+        val ban: RectF?,
+        val unban: RectF?
+    )
+
+    private fun gmRows(p: RectF): List<Pair<GmPlayer, GmRowLayout>> {
+        val u = u()
+        val rowTop0 = p.top + 60f * u
+        val rowH = 56f * u
+        val maxRows = (((p.bottom - 96f * u) - rowTop0) / rowH).toInt().coerceAtLeast(1)
+        val btnH = 32f * u
+        val out = ArrayList<Pair<GmPlayer, GmRowLayout>>()
+        for (i in 0 until min(maxRows, gmPlayers.size)) {
+            val e = gmPlayers[i]
+            val y = rowTop0 + i * rowH
+            val row = RectF(p.left + 16f * u, y + 3f * u, p.right - 16f * u, y + rowH - 3f * u)
+            val top = row.centerY() - btnH / 2f
+            var kick: RectF? = null
+            var mute: RectF? = null
+            var unmute: RectF? = null
+            var ban: RectF? = null
+            var unban: RectF? = null
+            var r = row.right - 8f * u
+            if (e.banned) {
+                unban = RectF(r - 104f * u, top, r, top + btnH)
+            } else {
+                ban = RectF(r - 58f * u, top, r, top + btnH)
+                r -= 64f * u
+                if (e.mutedMinutes > 0) {
+                    unmute = RectF(r - 104f * u, top, r, top + btnH)
+                    r -= 110f * u
+                } else {
+                    mute = RectF(r - 104f * u, top, r, top + btnH)
+                    r -= 110f * u
+                }
+                if (e.online) {
+                    kick = RectF(r - 58f * u, top, r, top + btnH)
+                }
+            }
+            out.add(e to GmRowLayout(row, kick, mute, unmute, ban, unban))
+        }
+        return out
+    }
+
+    private fun drawGmPanel(canvas: Canvas, state: PlayerState, p: RectF) {
+        val u = u()
+        val listEnd = p.bottom - 72f * u
+        if (gmPlayers.isEmpty()) {
+            textRegular.color = Color.parseColor("#CFEAF5")
+            textRegular.textAlign = Paint.Align.CENTER
+            textRegular.textSize = 16f * u
+            canvas.drawText("Belum ada pemain online.", p.centerX(), p.top + 130f * u, textRegular)
+        } else {
+            for ((e, l) in gmRows(p)) {
+                fill.color = Color.argb(60, 255, 255, 255)
+                canvas.drawRoundRect(l.row, 12f * u, 12f * u, fill)
+                text.textAlign = Paint.Align.LEFT
+                text.color = Color.WHITE
+                text.textSize = 15f * u
+                val status = when {
+                    e.banned -> "diblokir"
+                    e.mutedMinutes > 0 -> "bisu ${e.mutedMinutes}m"
+                    e.online -> "online"
+                    else -> "offline"
+                }
+                val statusW = 88f * u
+                canvas.drawText(ellipsize(e.name, text, l.row.width() - statusW - 180f * u), l.row.left + 12f * u, l.row.top + 20f * u, text)
+                textRegular.textAlign = Paint.Align.LEFT
+                textRegular.textSize = 11.5f * u
+                textRegular.color = if (e.banned) Color.parseColor("#FF9E8E") else if (e.mutedMinutes > 0) Color.parseColor("#FFD08A") else Color.parseColor("#A9D8EA")
+                canvas.drawText(status, l.row.left + 12f * u, l.row.top + 38f * u, textRegular)
+                l.kick?.let { drawButton(canvas, it, "Kick", 11f * u, Color.parseColor("#2F7FA8"), Color.WHITE) }
+                l.mute?.let { drawButton(canvas, it, "Bisukan", 11f * u, Color.parseColor("#C98A1E"), Color.WHITE) }
+                l.unmute?.let { drawButton(canvas, it, "Lepas Bisu", 11f * u, Color.parseColor("#3FA36B"), Color.WHITE) }
+                l.ban?.let { drawButton(canvas, it, "Ban", 11f * u, Color.parseColor("#C7483C"), Color.WHITE) }
+                l.unban?.let { drawButton(canvas, it, "Lepas Ban", 11f * u, Color.parseColor("#3FA36B"), Color.WHITE) }
+            }
+            val maxRows = (((p.bottom - 96f * u) - (p.top + 60f * u)) / (56f * u)).toInt().coerceAtLeast(1)
+            val hidden = gmPlayers.size - min(maxRows, gmPlayers.size)
+            if (hidden > 0) {
+                textRegular.color = Color.parseColor("#A9D8EA")
+                textRegular.textAlign = Paint.Align.LEFT
+                textRegular.textSize = 12.5f * u
+                canvas.drawText("+$hidden pemain lain.", p.left + 24f * u, listEnd - 4f * u, textRegular)
+            }
+        }
+        drawButton(canvas, closeBtnRect(p), "Tutup", 15f * u, Color.argb(200, 60, 90, 102), Color.WHITE)
+    }
+
     private fun ellipsize(value: String, paint: Paint, maxWidth: Float): String {
         if (maxWidth <= 0f || paint.measureText(value) <= maxWidth) return value
         var end = value.length
@@ -725,6 +939,24 @@ class GameView(context: Context) : View(context) {
                         onLogoutRequested?.invoke()
                         return true
                     }
+                    if (panel == Panel.GM) {
+                        val hit = gmRows(p).firstOrNull { (_, l) ->
+                            l.kick?.contains(x, y) == true || l.mute?.contains(x, y) == true || l.unmute?.contains(x, y) == true ||
+                                l.ban?.contains(x, y) == true || l.unban?.contains(x, y) == true
+                        }
+                        if (hit != null) {
+                            val (e, l) = hit
+                            when {
+                                l.kick?.contains(x, y) == true -> session.sendGmAction("kick", e.name)
+                                l.mute?.contains(x, y) == true -> session.sendGmAction("mute", e.name, 5)
+                                l.unmute?.contains(x, y) == true -> session.sendGmAction("unmute", e.name)
+                                l.ban?.contains(x, y) == true -> session.sendGmAction("ban", e.name)
+                                l.unban?.contains(x, y) == true -> session.sendGmAction("unban", e.name)
+                            }
+                            invalidate()
+                            return true
+                        }
+                    }
                     if (closeBtnRect(p).contains(x, y) || !p.contains(x, y)) {
                         panel = Panel.NONE
                         invalidate()
@@ -742,6 +974,16 @@ class GameView(context: Context) : View(context) {
                     invalidate()
                     return true
                 }
+                if (hud.chatBtn.contains(x, y)) {
+                    showChatDialog()
+                    return true
+                }
+                if (session.state.isGm && hud.gmBtn.contains(x, y)) {
+                    panel = Panel.GM
+                    session.requestGmList()
+                    invalidate()
+                    return true
+                }
                 if (hypot(x - hud.action.x, y - hud.action.y) <= hud.actionR + 18f * u) {
                     onActionPressed()
                     return true
@@ -749,6 +991,22 @@ class GameView(context: Context) : View(context) {
                 if (x < width * 0.5f) {
                     joyPointer = event.getPointerId(0)
                     updateJoystick(x, y, hud)
+                    return true
+                }
+                var best: RemotePlayer? = null
+                var bestD = 76f * u
+                for (rp in session.others) {
+                    val sp = remoteScreenPos[rp.name] ?: continue
+                    val d = hypot(x - sp[0], y - (sp[1] - 60f * u))
+                    if (d < bestD) {
+                        bestD = d
+                        best = rp
+                    }
+                }
+                if (best != null) {
+                    profileTarget = best
+                    profileUntil = time + 5f
+                    invalidate()
                     return true
                 }
             }
@@ -813,6 +1071,23 @@ class GameView(context: Context) : View(context) {
         invalidate()
     }
 
+    private fun showChatDialog() {
+        val input = EditText(context).apply {
+            hint = "Tulis pesan..."
+            inputType = InputType.TYPE_CLASS_TEXT
+            isSingleLine = true
+        }
+        AlertDialog.Builder(context)
+            .setTitle("Chat Kolam")
+            .setView(input)
+            .setPositiveButton("Kirim") { _, _ ->
+                val text = input.text.toString().trim()
+                if (text.isNotEmpty()) session.sendChat(text.take(200))
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
     /** Back button: closes an open panel. Returns true when handled. */
     fun handleBack(): Boolean {
         if (panel != Panel.NONE) {
@@ -827,6 +1102,21 @@ class GameView(context: Context) : View(context) {
 
     fun setPanelForPreview(openBasket: Boolean) {
         panel = if (openBasket) Panel.BASKET else Panel.STORAGE
+        invalidate()
+    }
+
+    fun setGmPanelForPreview() {
+        panel = Panel.GM
+        gmPlayers = listOf(
+            GmPlayer("BudiMancing", true, 0, false),
+            GmPlayer("Sari_Ngelem", true, 5, false),
+            GmPlayer("JuraganLele", false, 0, true)
+        )
+        invalidate()
+    }
+
+    fun addChatForPreview(from: String, isGm: Boolean, text: String) {
+        chatLines.add(ChatLine(from, isGm, text, time + 100f))
         invalidate()
     }
 
@@ -851,8 +1141,8 @@ class GameView(context: Context) : View(context) {
     fun closeBoundsForTest(): RectF = closeBtnRect(panelRect())
     fun logoutBoundsForTest(): RectF = logoutBtnRect(panelRect())
 
-    fun seedPreviewPlayer(username: String = "BudiMancing", level: Int = 4, xp: Int = 35, money: Int = 1250) {
-        val state = PlayerState(username = username, level = level, xp = xp, money = money)
+    fun seedPreviewPlayer(username: String = "BudiMancing", level: Int = 4, xp: Int = 35, money: Int = 1250, gm: Boolean = false) {
+        val state = PlayerState(username = username, level = level, xp = xp, money = money, isGm = gm)
         state.basket.addAll(
             listOf(
                 FishCatch("guppy", "Guppy Kecil", 0.18, 18, 8, "Umum"),
@@ -867,9 +1157,11 @@ class GameView(context: Context) : View(context) {
         val remote = listOf(
             RemotePlayer("Sari_Ngelem", 760f, 880f, 1, 1),
             RemotePlayer("JuraganLele", 930f, 990f, -1, 0),
-            RemotePlayer("Andi_Mancing", 620f, 1010f, 1, 2)
+            RemotePlayer("Andi_Mancing", 620f, 1010f, 1, 2),
+            RemotePlayer("Ko_Tetsoe", 700f, 950f, 1, 1, true)
         )
         session.seedForPreview(state, remote, onlineFlag = true)
         localActor.name = username
+        localActor.gm = gm
     }
 }
