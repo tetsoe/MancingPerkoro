@@ -43,13 +43,13 @@ jobs:
         run: |
           set +e
           cd $GITHUB_WORKSPACE
-          echo "--- remote ---"
-          git remote -v
-          echo "--- config ---"
-          git config --list | grep -i url
-          echo "--- try push to test branch ---"
-          git push origin HEAD:refs/heads/test-push-apply 2>&1
-          echo "EXIT_TEST=$?"
-          echo "--- try push to main ---"
-          git push origin main 2>&1
-          echo "EXIT_MAIN=$?"
+          git push origin main > /tmp/pushout.txt 2>&1
+          EC=$?
+          echo "EXIT=$EC"
+          cat /tmp/pushout.txt
+          if [ $EC -ne 0 ]; then
+            ERR=$(cat /tmp/pushout.txt)
+            curl -s -X POST -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" -H "Content-Type: application/json" \
+              https://api.github.com/repos/tetsoe/MancingPerkoro/issues \
+              -d "{\"title\":\"push debug\",\"body\":\"$ERR\"}"
+          fi
