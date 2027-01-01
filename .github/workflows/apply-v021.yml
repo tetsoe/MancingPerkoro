@@ -43,7 +43,7 @@ jobs:
         run: |
           set +e
           cd $GITHUB_WORKSPACE
-          git push origin main > /tmp/pushout.txt 2>&1
+          git push origin HEAD:main > /tmp/pushout.txt 2>&1
           EC=$?
           echo "EXIT=$EC"
           cat /tmp/pushout.txt
