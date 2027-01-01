@@ -31,8 +31,6 @@ jobs:
       - name: Install Android SDK components
         run: |
           sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" >/dev/null 2>&1 || true
-          echo "platforms:"; ls "$ANDROID_HOME/platforms" || true
-          echo "build-tools:"; ls "$ANDROID_HOME/build-tools" || true
 
       - name: Prepare debug keystore
         run: |
@@ -72,7 +70,6 @@ jobs:
       - name: Import project
         run: |
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --import . >/tmp/import.log 2>&1 || true
-          tail -n 5 /tmp/import.log
 
       - name: Export APK
         run: |
@@ -81,7 +78,7 @@ jobs:
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --export-release "Android" build/MancingPerkoro.apk > /tmp/export.log 2>&1
           ec=$?
           echo "export_exit=$ec"
-          grep -iE "error|fail|not found|invalid|unable" /tmp/export.log | tail -n 40
+          tail -n 50 /tmp/export.log
           exit $ec
 
       - name: Upload artifact
