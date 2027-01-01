@@ -84,6 +84,16 @@ jobs:
           unzip -q /tmp/templates.tpz
           if [ -d templates ]; then mv templates/* . && rmdir templates; fi
 
+      - name: Fetch music tracks
+        run: |
+          # Background music is CC0 from OpenGameArt (docs/THIRD_PARTY_ASSETS.md).
+          mkdir -p assets/sounds/music
+          curl -sfL -o assets/sounds/music/login.wav "https://opengameart.org/sites/default/files/menu_chill.wav" || echo "login track failed"
+          curl -sfL -o assets/sounds/music/kolam.ogg "https://opengameart.org/sites/default/files/ambienttrack_1.ogg" || echo "kolam track failed"
+          curl -sfL -o assets/sounds/music/kota.ogg "https://opengameart.org/sites/default/files/cool_city_bpm124_0.ogg" || echo "kota track failed"
+          curl -sfL -o assets/sounds/music/ladang.ogg "https://opengameart.org/sites/default/files/flowerbed_fields.ogg" || echo "ladang track failed"
+          ls -l assets/sounds/music
+
       - name: Import project
         run: |
           /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --import . >/tmp/import.log 2>&1 || true
