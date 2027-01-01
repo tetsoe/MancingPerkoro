@@ -29,6 +29,10 @@ func _build_world() -> void:
 
 	if current_map_name.begins_with("kolam"):
 		_build_lake()
+	elif current_map_name == "kota":
+		_build_city()
+	elif current_map_name == "ladang":
+		_build_farm()
 	else:
 		var grass = load("res://assets/tiles/grass.png")
 		for y in range(0, 540, 64):
@@ -130,6 +134,111 @@ func _build_lake() -> void:
 				d.stretch_mode = TextureRect.STRETCH_SCALE
 				world_container.add_child(d)
 
+func _build_city() -> void:
+	var grass = load("res://assets/tiles/grass.png")
+	for y in range(0, 540, 64):
+		for x in range(0, 960, 64):
+			var t = TextureRect.new()
+			t.texture = grass
+			t.position = Vector2(x, y)
+			t.size = Vector2(64, 64)
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_SCALE
+			world_container.add_child(t)
+	for x in range(0, 960, 64):
+		var rh = TextureRect.new()
+		rh.texture = load("res://assets/tiles/road-h.png")
+		rh.position = Vector2(x, 256)
+		rh.size = Vector2(64, 64)
+		rh.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rh.stretch_mode = TextureRect.STRETCH_SCALE
+		world_container.add_child(rh)
+	for y in range(0, 540, 64):
+		var rv = TextureRect.new()
+		rv.texture = load("res://assets/tiles/road-v.png")
+		rv.position = Vector2(448, y)
+		rv.size = Vector2(64, 64)
+		rv.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rv.stretch_mode = TextureRect.STRETCH_SCALE
+		world_container.add_child(rv)
+	var shops = [Vector2(96, 96), Vector2(608, 96), Vector2(96, 320), Vector2(608, 320)]
+	for sp in shops:
+		var b = TextureRect.new()
+		b.texture = load("res://assets/ui/panel.png")
+		b.position = sp
+		b.size = Vector2(224, 128)
+		b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		b.stretch_mode = TextureRect.STRETCH_SCALE
+		world_container.add_child(b)
+		var sign = TextureRect.new()
+		sign.texture = load("res://assets/ui/ribbon.png")
+		sign.position = Vector2(sp.x + 32, sp.y - 24)
+		sign.size = Vector2(160, 40)
+		sign.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sign.stretch_mode = TextureRect.STRETCH_SCALE
+		world_container.add_child(sign)
+		var lbl = Label.new()
+		lbl.text = "Toko"
+		lbl.position = Vector2(sp.x + 88, sp.y - 16)
+		lbl.add_theme_font_size_override("font_size", 12)
+		lbl.add_theme_color_override("font_color", Color(0.1, 0.1, 0.1))
+		world_container.add_child(lbl)
+	var seller = AnimatedSprite2D.new()
+	var sframes = load("res://assets/chars/chef.tres")
+	if sframes:
+		seller.sprite_frames = sframes
+		seller.animation = "idle-s"
+		seller.play("idle-s")
+	seller.position = Vector2(208, 232)
+	seller.scale = Vector2(0.35, 0.35)
+	world_container.add_child(seller)
+
+func _build_farm() -> void:
+	var grass = load("res://assets/tiles/grass.png")
+	for y in range(0, 540, 64):
+		for x in range(0, 960, 64):
+			var t = TextureRect.new()
+			t.texture = grass
+			t.position = Vector2(x, y)
+			t.size = Vector2(64, 64)
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_SCALE
+			world_container.add_child(t)
+	var plots = []
+	for r in range(3):
+		for c in range(3):
+			plots.append(Vector2(160 + c * 128, 120 + r * 128))
+	var phases = ["grass-tuft.png", "grass-flowers.png", "dirt-stones.png"]
+	var i = 0
+	for p in plots:
+		var dirt = TextureRect.new()
+		dirt.texture = load("res://assets/tiles/dirt.png")
+		dirt.position = p
+		dirt.size = Vector2(96, 96)
+		dirt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		dirt.stretch_mode = TextureRect.STRETCH_SCALE
+		world_container.add_child(dirt)
+		var plant = TextureRect.new()
+		plant.texture = load("res://assets/tiles/" + phases[i % phases.size()])
+		plant.position = Vector2(p.x + 16, p.y + 16)
+		plant.size = Vector2(64, 64)
+		plant.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		plant.stretch_mode = TextureRect.STRETCH_SCALE
+		world_container.add_child(plant)
+		i += 1
+	var pen = TextureRect.new()
+	pen.texture = load("res://assets/ui/panel.png")
+	pen.position = Vector2(608, 120)
+	pen.size = Vector2(224, 224)
+	pen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pen.stretch_mode = TextureRect.STRETCH_SCALE
+	world_container.add_child(pen)
+	var plbl = Label.new()
+	plbl.text = "Kandang"
+	plbl.position = Vector2(680, 100)
+	plbl.add_theme_font_size_override("font_size", 14)
+	world_container.add_child(plbl)
+
 func _is_lake_vertex(vx: int, vy: int, cols: int, rows: int) -> bool:
 	if vx == 0 or vx == cols or vy == 0 or vy == rows:
 		return false
@@ -215,32 +324,114 @@ func _build_ui() -> void:
 	_build_inventory_panel()
 	_build_shop_panel()
 
+var map_levels := {"kota": 1, "ladang": 1, "kolam-1": 1, "kolam-2": 2, "kolam-3": 4, "kolam-4": 6, "kolam-5": 10}
+var map_names := {"kota": "Kota", "ladang": "Ladang", "kolam-1": "Kolam 1", "kolam-2": "Kolam 2", "kolam-3": "Kolam 3", "kolam-4": "Kolam 4", "kolam-5": "Kolam 5"}
+var map_previews := {"kota": "paving.png", "ladang": "dirt.png", "kolam-1": "wang-water-15.png", "kolam-2": "wang-water-15.png", "kolam-3": "wang-water-15.png", "kolam-4": "wang-water-15.png", "kolam-5": "wang-water-15.png"}
+var pending_map: String = ""
+var confirm_panel: Control
+
 func _build_map_menu() -> void:
 	map_menu = Control.new()
-	map_menu.position = Vector2(200, 80)
-	map_menu.size = Vector2(560, 400)
+	map_menu.position = Vector2(120, 60)
+	map_menu.size = Vector2(720, 420)
 	map_menu.visible = false
 	var bg = TextureRect.new()
 	bg.texture = load("res://assets/ui/panel.png")
 	bg.position = Vector2(0, 0)
-	bg.size = Vector2(560, 400)
+	bg.size = Vector2(720, 420)
 	map_menu.add_child(bg)
 	var lbl = Label.new()
 	lbl.text = "Pilih Peta"
-	lbl.position = Vector2(230, 10)
+	lbl.position = Vector2(300, 10)
 	lbl.add_theme_font_size_override("font_size", 20)
 	map_menu.add_child(lbl)
 	var maps = ["kota", "kolam-1", "kolam-2", "kolam-3", "kolam-4", "kolam-5", "ladang"]
+	var x = 20
 	var y = 50
 	for m in maps:
-		var b = Button.new()
-		b.text = m
-		b.position = Vector2(40, y)
-		b.size = Vector2(480, 40)
-		b.pressed.connect(_travel_to.bind(m))
-		map_menu.add_child(b)
-		y += 48
+		var card = _make_map_card(m, Vector2(x, y))
+		map_menu.add_child(card)
+		x += 100
+		if x > 620:
+			x = 20
+			y += 130
 	add_child(map_menu)
+	confirm_panel = Control.new()
+	confirm_panel.position = Vector2(280, 180)
+	confirm_panel.size = Vector2(400, 160)
+	confirm_panel.visible = false
+	var cbg = TextureRect.new()
+	cbg.texture = load("res://assets/ui/panel.png")
+	cbg.position = Vector2(0, 0)
+	cbg.size = Vector2(400, 160)
+	confirm_panel.add_child(cbg)
+	var clbl = Label.new()
+	clbl.name = "ConfirmLabel"
+	clbl.position = Vector2(40, 20)
+	clbl.size = Vector2(320, 40)
+	clbl.add_theme_font_size_override("font_size", 16)
+	confirm_panel.add_child(clbl)
+	var yes = Button.new()
+	yes.text = "Ya"
+	yes.position = Vector2(80, 90)
+	yes.size = Vector2(100, 40)
+	yes.pressed.connect(_confirm_travel)
+	confirm_panel.add_child(yes)
+	var no = Button.new()
+	no.text = "Tidak"
+	no.position = Vector2(220, 90)
+	no.size = Vector2(100, 40)
+	no.pressed.connect(func(): confirm_panel.visible = false)
+	confirm_panel.add_child(no)
+	add_child(confirm_panel)
+
+func _make_map_card(m: String, pos: Vector2) -> Control:
+	var card = Control.new()
+	card.position = pos
+	card.size = Vector2(90, 120)
+	var preview = TextureRect.new()
+	preview.texture = load("res://assets/tiles/" + map_previews[m])
+	preview.position = Vector2(10, 5)
+	preview.size = Vector2(70, 50)
+	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.stretch_mode = TextureRect.STRETCH_SCALE
+	card.add_child(preview)
+	var name_lbl = Label.new()
+	name_lbl.text = map_names[m]
+	name_lbl.position = Vector2(5, 60)
+	name_lbl.add_theme_font_size_override("font_size", 11)
+	card.add_child(name_lbl)
+	var lvl = map_levels[m]
+	var status = Label.new()
+	if GameState.level >= lvl:
+		status.text = "Terbuka"
+		status.add_theme_color_override("font_color", Color(0.2, 0.7, 0.2))
+	else:
+		status.text = "Level " + str(lvl)
+		status.add_theme_color_override("font_color", Color(0.8, 0.2, 0.2))
+	status.position = Vector2(5, 80)
+	status.add_theme_font_size_override("font_size", 10)
+	card.add_child(status)
+	var btn = Button.new()
+	btn.position = Vector2(5, 95)
+	btn.size = Vector2(80, 22)
+	btn.text = "Pilih"
+	btn.disabled = GameState.level < lvl
+	btn.pressed.connect(_ask_travel.bind(m))
+	card.add_child(btn)
+	return card
+
+func _ask_travel(m: String) -> void:
+	pending_map = m
+	var lbl = confirm_panel.get_node("ConfirmLabel") as Label
+	lbl.text = "Pindah ke " + map_names[m] + "?"
+	confirm_panel.visible = true
+
+func _confirm_travel() -> void:
+	confirm_panel.visible = false
+	if pending_map != "":
+		_travel_to(pending_map)
+		pending_map = ""
 
 func _toggle_map_menu() -> void:
 	map_menu.visible = not map_menu.visible
