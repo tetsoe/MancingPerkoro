@@ -31,7 +31,7 @@ jobs:
           tar xzf /tmp/mp-v021.tar.gz -C $GITHUB_WORKSPACE
           ls -la
 
-      - name: Commit and push
+      - name: Commit
         run: |
           cd $GITHUB_WORKSPACE
           git config user.name "tetsoe"
@@ -46,5 +46,9 @@ jobs:
           git commit -m "Rilis v0.2.1: migrasi ke Godot 4 dan perbaikan tampilan"
           echo "--- log after ---"
           git log --oneline -3
+
+      - name: Push
+        run: |
+          cd $GITHUB_WORKSPACE
           git push origin main
-          echo "PUSH_EXIT=$?"
+          echo "PUSH_DONE"
