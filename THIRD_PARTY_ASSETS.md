@@ -100,6 +100,12 @@ All rights stay with the original authors of the kit.
   - `art/fish_gabus.png` (Predator Normal)
 - Changes: downscaled to a maximum of 128 px on the longest side and reduced to a 128-colour palette.
 
+## v0.2.1 assets (Godot)
+
+- Top-down tiles and characters: vinish.dev (https://vinish.dev/free-2d-game-assets), CC BY 4.0.
+  Grassland top-down tiles, cartoon UI kit, top-down people sprites.
+- UI sounds: Kenney (https://kenney.nl/assets/ui-audio), CC0 1.0.
+
 ## Free isometric plants pack
 
 - Author: dread-knight (models and textures by yughues, CC0)

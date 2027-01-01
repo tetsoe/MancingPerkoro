@@ -1,6 +1,6 @@
 # Mancing Perkoro
 
-An online 2.5D fishing and village life game for Android, built in native Kotlin.
+An online 2D fishing and village life game for Android, built with Godot 4.
 Players sign in, walk around a small pixel-art world, fish in five pond areas, chat
 with others, make friends, decorate a house, grow crops, keep animals and shop for
 rods, clothes, hair, faces and furniture. The game text is written in casual Indonesian.
@@ -8,10 +8,9 @@ rods, clothes, hair, faces and furniture. The game text is written in casual Ind
 ## Features
 
 - Eight maps on Cloudflare Workers + Durable Objects (Asia-Pacific region):
-  **Pusat Kota** (town with shop doors and gates), **Kolam 1-5** (pond areas with
-  different fish and minimum fishing levels), **Ladang** (farm with nine plots and an
-  animal pen) and **Rumah** (house interior with wallpaper, floor and placed furniture).
-  Each pond area is its own room with its own players. Map and position are stored on
+  **Pusat Kota** (town with shops and gates), **Kolam 1-5** (pond areas with
+  different fish and minimum fishing levels) and **Ladang** (farm with nine plots and an
+  animal pen). Each pond area is its own room with its own players. Map and position are stored on
   the server.
 - Main menu after login: Profil, Teman, Chat, Peta/Area, Keranjang, Gudang, Toko,
   Pengaturan and Keluar. The game never jumps straight into the pond; reopen the app
