@@ -1,0 +1,19 @@
+name: Test Push
+on:
+  workflow_dispatch:
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          cd $GITHUB_WORKSPACE
+          echo "hello $(date)" > testpush.txt
+          git config user.name "tetsoe"
+          git config user.email "168866581+tetsoe@users.noreply.github.com"
+          git add testpush.txt
+          git commit -m "test push"
+          git push origin HEAD:main
+          echo "DONE"
