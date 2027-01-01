@@ -2,105 +2,32 @@
 
 An online 2.5D fishing game for Android, built in native Kotlin. Players share one pond,
 walk the wooden dock, cast a line, wait for a bite, reel the fish in, fill a basket and
-sell the catch for money. The look is the angled, cosy camera of old Indonesian social
-fishing games: the ground is squashed on screen, props and characters are drawn back to
-front, and the pond sits in the middle of the village green.
+sell the catch for money. The camera is angled and cosy: the ground is squashed on
+screen, props and characters are drawn back to front, and the pond sits in the middle of
+the village green.
 
-The game text is written in natural, casual Indonesian.
+The game text is written in casual Indonesian.
 
-## Status
+## Features
 
-Milestone 1 (`v0.1.0`) is complete:
-
-- Email-free account with unique username and password. Registration requires accepting
-  the terms and conditions first. The owner name `Ko_Tetsoe` is reserved on the server.
 - One shared pond room on Cloudflare Workers + Durable Objects (Asia-Pacific region).
   Player data is owned by the server and synced over WebSocket.
 - Angled 2.5D pond, dock, shoreline, village trees and animated characters drawn on a
   single Canvas view.
 - Full fishing loop: walk, cast, wait, bite, reel, land the fish.
-- Fishing level and XP, basket capacity that grows with level, fish basket, selling fish
-  for money, and a storage (Gudang) for items.
+- Nine fish species unlocked by fishing level, XP and level-ups, titles, a fish basket
+  that grows with level, selling the whole basket for money, and a Gudang for items.
+- Account with username and password only: register and you are in the game at once.
 - Lightweight offline fallback: if the server cannot be reached the pond still works
   with a local save and reconnects on its own.
-- Landscape only, edge anchored HUD scaled from screen height, notch and cutout safe.
+- Landscape only, edge-anchored HUD scaled from screen height, notch and cutout safe.
 - APK built and published to GitHub Releases by GitHub Actions.
-
-The APK does not ship with a live server address yet. The default address in
-`BuildConfig.SERVER_URL` is a placeholder; deploy the Worker (see below), then either
-set the address in the app's login screen or rebuild with
-`-Pmancing.serverUrl=https://your-worker.workers.dev`.
 
 ## Download
 
-Grab the latest APK from the [Releases](../../releases) page: `MancingPerkoro.apk`.
+Get the latest APK from the [Releases](../../releases) page: `MancingPerkoro.apk`.
 Minimum Android 8.0 (API 28), target SDK 35, package `com.mancingperkoro.game`.
 The only permissions are internet access and network state.
-
-## Roadmap
-
-The full feature set is planned across eight milestones. Each milestone ends with a
-tagged release and an APK on the Releases page.
-
-### v0.1.0 - First pond (done)
-
-- App skeleton, login and registration with terms, one pond room, walking, fishing,
-  XP and level, basket, selling, storage, online presence of other players.
-
-### v0.2.0 - Rods and storage
-
-- Inventory for fish and items, sell fish, money balance, rod shop with rods, bait and
-  rod upgrades.
-
-### v0.3.0 - Style and home
-
-- Character creation (name, male or female), clothing, pants, hair and face shops,
-  rotate the character preview. Wing items are replaced by a fish strapped to the back.
-- House: buy furniture, wallpaper, floors, rotate placement, reject invalid placement,
-  visit a friend's house.
-
-### v0.4.0 - Farm
-
-- Buy farm plots, seed shop, water, fertiliser, pesticide, herbicide, vitamins, harvest,
-  flowers that can fall off, a big old tree in the field, wood, and thieves who can steal
-  the harvest. Real-time growth.
-
-### v0.5.0 - Friends, chat, ranking
-
-- Friend list, add friend, online status, trading and sending items, sending money to
-  other players.
-- World and pond chat, direct messages with a conversation list and stored history.
-- Leaderboards for highest fishing level, most money, best farming. Titles shown on
-  profiles and in chat.
-
-### v0.6.0 - Game masters
-
-- `Ko_Tetsoe` account with GM badge and title in chat and profile, kick, mute and ban
-  tools with an audit log. All role checks on the server.
-
-### v0.7.0 - Relationships
-
-- Send a dating request; the receiver sees it and accepts or rejects it; the sender gets
-  a rejection notice. Give flowers, break up, one partner at a time, relationship status
-  on the profile.
-
-### v1.0.0 - Stability
-
-- Performance on low-end phones (Realme 3 class), reconnect handling, screen scaling,
-  anti-spam, backups and regression tests.
-
-### Later milestones also include
-
-- Three maps only: the fishing spot, the town centre for shopping, and the farm. The
-  fishing spot and the town centre each have areas 1-5: the same map, but each area is
-  its own channel with its own players.
-- Livestock: chickens (eggs), dairy cows (milk), pigs and dogs. All can be fed and feed
-  can run out.
-- Profile: main level, fishing level, money, status (healthy, hungry, tired, happy) and
-  relationship status.
-- Economy rule: money comes only from selling fish and selling farm produce. There is
-  no coin purchase, top-up, recharge, daily bonus or cash gift.
-- No Chinese chess, Tien Len or any card room.
 
 ## How to play
 
@@ -111,6 +38,72 @@ tagged release and an APK on the Releases page.
   is yours.
 - Open **Keranjang** to see your catch and **Jual Semua** to turn fish into money.
 - Open **Gudang** to see stored items. **Keluar** signs out.
+
+## Account and server
+
+The app connects to the Mancing Perkoro server at
+`https://mancing-perkoro-server.mancingperkoro.workers.dev`. That address is built into
+the app, so players do not need to enter anything. On first launch they type a username
+and a password, then press **Daftar**. The account is created, signed in and the game
+opens. On later launches they press **Login**.
+
+Account rules:
+
+- Username: 3 to 16 characters, only letters, digits and underscore. Each username can
+  be used once, regardless of letter case.
+- Password: at least 4 characters.
+- No email, no verification step and no other fields.
+
+The server is a single Cloudflare Worker with one Durable Object per pond. It stores
+accounts, password hashes, tokens and all player data (level, XP, money, basket, items,
+rod, farm, house, look, friends, partner and title) in Durable Object storage. Fish
+rolls, XP and selling are decided on the server, so a modified client cannot create
+fish or money.
+
+### Run the server locally
+
+```bash
+cd server
+npm install
+npx wrangler dev                                # http://127.0.0.1:8787
+```
+
+### Deploy the server
+
+Use your own Cloudflare account. Never put tokens, passwords or private server
+addresses in the repository.
+
+```bash
+cd server
+npm install
+export CLOUDFLARE_API_TOKEN=...        # your own shell only
+export CLOUDFLARE_ACCOUNT_ID=...
+npx wrangler deploy
+```
+
+`scripts/deploy-server.sh` does the deploy after the two variables are exported.
+
+To point a local build at another server, change `defaultServerUrl` in
+`app/build.gradle.kts` before building.
+
+## Build from source
+
+Requirements: JDK 17, Android SDK with platform 35 and build tools 35, Gradle 8.9.
+
+```bash
+gradle --no-daemon testDebugUnitTest     # unit, layout and screenshot tests
+gradle --no-daemon assembleRelease       # app/build/outputs/apk/release/app-release.apk
+cd server && npm test                    # server rule tests
+```
+
+The screenshot tests render the real game view and login screen with Robolectric at
+1280x720, 1520x720 (left cutout 84 px), 1600x720 (right cutout 88 px) and 2340x1080
+(left cutout 100 px). They check that every HUD element, panel and button stays inside
+the safe area without overlap, and write PNGs to `app/build/screenshots`. The release
+workflow uploads the PNGs as the `layout-screenshots` artifact on each run.
+
+The game has not been tested on a physical phone yet. Touch feel, frame rate and data
+use on a Realme 3 still need a hands-on run with the release APK.
 
 ## Project layout
 
@@ -133,82 +126,73 @@ server/                  Cloudflare Worker + Durable Object pond room
 scripts/deploy-server.sh Helper to deploy the Worker
 ```
 
-## Server
+## Roadmap
 
-The server is a single Cloudflare Worker with one Durable Object per pond. It runs in the
-Asia-Pacific location hint, close to Indonesia, and stores accounts, hashed passwords,
-tokens and all player data (level, XP, money, basket, items, farm, house, appearance,
-friends, partner, title, mute and ban fields) in Durable Object storage. The pond
-coordinator hands out short position updates over WebSocket; fish rolls and selling are
-decided on the server so a modified client cannot mint money.
+The full feature set is planned across eight milestones. Each milestone ends with a
+tagged release and an APK on the Releases page.
 
-### Deploy it yourself
+### v0.1.0 - First pond (done)
 
-You need a free Cloudflare account and a Cloudflare API token with the
-"Edit Cloudflare Workers" permission. Never paste tokens into chat, code or commits.
+- App skeleton, login and registration, one pond room, walking, fishing, XP and level,
+  basket, selling, storage, online presence of other players.
 
-```bash
-cd server
-npm install
-export CLOUDFLARE_API_TOKEN=...        # your own shell only
-export CLOUDFLARE_ACCOUNT_ID=...
-npx wrangler secret put GM_PASSWORD    # optional, enables the owner account Ko_Tetsoe
-npx wrangler deploy
-```
+### v0.1.1 - Simple sign in (done)
 
-`scripts/deploy-server.sh` does the deploy after the two variables are exported.
+- Register with username and password only. No other fields, no terms check.
+- Server address built into the app.
+- Server and app cleaned up: every account is a normal account, no special names.
 
-1. Open `https://<your-worker>.workers.dev/api/health` in a browser. You should see
-   `{"ok":true,...}`.
-2. In the app, tap the **Server** button on the login screen and paste that address.
-   It is saved on the device. Alternatively build with
-   `-Pmancing.serverUrl=https://<your-worker>.workers.dev`.
-3. Register a normal account and start fishing. Register `Ko_Tetsoe` with the GM code
-   you set as `GM_PASSWORD`. Without that secret the name stays locked.
+### v0.2.0 - Rods and storage
 
-Local server for development:
+- Inventory for fish and items, sell fish, money balance, rod shop with rods, bait and
+  rod upgrades.
 
-```bash
-cd server
-npm install
-npx wrangler dev                                # http://127.0.0.1:8787
-```
+### v0.3.0 - Style and home
 
-The login screen accepts a plain `http://` address for local testing on an emulator
-(for example `http://10.0.2.2:8787`); release builds block cleartext traffic.
+- Character creation (name, male or female), clothing, pants, hair and face shops,
+  rotate the character preview. A fish strapped to the back as a cosmetic item.
+- House: buy furniture, wallpaper, floors, rotate placement, reject invalid placement,
+  visit a friend's house.
 
-## Build and test
+### v0.4.0 - Farm
 
-Requirements: JDK 17, Android SDK with platform 35 and build tools 35, Gradle 8.9.
+- Buy farm plots, seed shop, water, fertiliser, pesticide, herbicide, vitamins, harvest,
+  flowers that can fall off, a big old tree in the field, wood, and thieves who can steal
+  the harvest. Real-time growth.
 
-```bash
-gradle --no-daemon testDebugUnitTest     # unit, layout and screenshot tests
-gradle --no-daemon assembleRelease       # app/build/outputs/apk/release/app-release.apk
-cd server && npm test                    # server rule tests
-```
+### v0.5.0 - Friends, chat, ranking
 
-The screenshot tests render the real game view at 1280x720, 1520x720 with a left
-cutout, 1600x720 with a right cutout and 2340x1080, check that every HUD element and
-panel stays inside the safe area without overlap, and write PNGs to
-`app/build/screenshots`.
+- Friend list, add friend, online status, trading and sending items, sending money to
+  other players.
+- World and pond chat, direct messages with a conversation list and stored history.
+- Leaderboards for highest fishing level, most money, best farming. Titles shown on
+  profiles and in chat.
 
-## Layout checks
+### v0.6.0 - Relationships
 
-The screenshot tests render the real game view and login screen with Robolectric at
-1280x720, 1520x720 (left cutout 84 px), 1600x720 (right cutout 88 px) and 2340x1080
-(left cutout 100 px). They check that every HUD element, panel and button stays inside
-the safe area and that nothing overlaps. The release workflow uploads the rendered PNGs
-as the `layout-screenshots` artifact on each run (see the Actions tab).
+- Send a dating request; the receiver sees it and accepts or rejects it; the sender gets
+  a rejection notice. Give flowers, break up, one partner at a time, relationship status
+  on the profile.
 
-Not yet checked on a physical phone. The Realme 3 touch feel, frame rate and data use
-still need a hands-on run with the release APK.
+### v1.0.0 - Stability
 
-## Artwork
+- Performance on low-end phones (Realme 3 class), reconnect handling, screen scaling,
+  anti-spam, backups and regression tests.
 
-All bundled art is free for commercial use, made by people and listed in
-[THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md). No asset comes from the Avatar TeamMobi
-game files. The pond, dock, terrain, characters and HUD are original Canvas drawings.
+### Later milestones also include
+
+- Three maps only: the fishing spot, the town centre for shopping, and the farm. The
+  fishing spot and the town centre each have areas 1-5: the same map, but each area is
+  its own channel with its own players.
+- Livestock: chickens (eggs), dairy cows (milk), pigs and dogs. All can be fed and feed
+  can run out.
+- Profile: main level, fishing level, money, status (healthy, hungry, tired, happy) and
+  relationship status.
+- Economy rule: money comes only from selling fish and selling farm produce. There is
+  no coin purchase, top-up, recharge, daily bonus or cash gift.
+- No board games, card games or gambling rooms.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party artwork keeps its own license.
+MIT, see [LICENSE](LICENSE). Third-party artwork keeps its own license; see
+[THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md).
