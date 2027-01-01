@@ -1,0 +1,44 @@
+name: Apply assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download and reassemble
+        run: |
+          cd /tmp
+          curl -sL "https://envs.sh/omSGudFb.bin" -o chunk_aa
+          curl -sL "https://envs.sh/ycCNEHab.bin" -o chunk_ab
+          curl -sL "https://envs.sh/cL3qAKCv.bin" -o chunk_ac
+          curl -sL "https://envs.sh/K3dX9ibo.bin" -o chunk_ad
+          curl -sL "https://envs.sh/VCeKAniG.bin" -o chunk_ae
+          cat chunk_aa chunk_ab chunk_ac chunk_ad chunk_ae > assets.tar.gz
+          sha256sum assets.tar.gz
+
+      - name: Extract assets
+        run: |
+          cd $GITHUB_WORKSPACE
+          tar xzf /tmp/assets.tar.gz
+          ls assets | head
+
+      - name: Commit
+        run: |
+          cd $GITHUB_WORKSPACE
+          git config user.name "tetsoe"
+          git config user.email "168866581+tetsoe@users.noreply.github.com"
+          git add -A
+          git commit -m "Tambah aset Godot 4 untuk v0.2.1"
+
+      - name: Push
+        run: |
+          cd $GITHUB_WORKSPACE
+          git push origin HEAD:main
