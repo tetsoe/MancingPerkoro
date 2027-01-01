@@ -9,13 +9,13 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 /** WebSocket link to the pond room Durable Object. */
-class RoomSocket(base: String, token: String) {
+class RoomSocket(base: String, token: String, map: String = "kota") {
     interface Listener {
         fun onMessage(msg: JSONObject)
         fun onClosed(reason: String, code: Int)
     }
 
-    private val url = Api.wsUrl(base, token)
+    private val url = Api.wsUrl(base, token, map)
     private val client = OkHttpClient.Builder()
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(0, TimeUnit.MILLISECONDS)

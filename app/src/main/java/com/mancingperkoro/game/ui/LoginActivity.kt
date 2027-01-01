@@ -2,7 +2,9 @@ package com.mancingperkoro.game.ui
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -57,23 +59,25 @@ class LoginActivity : Activity() {
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
-    private fun rounded(color: Int, radiusDp: Int, strokeColor: Int? = null): GradientDrawable {
-        val d = GradientDrawable()
-        d.shape = GradientDrawable.RECTANGLE
-        d.cornerRadius = dp(radiusDp).toFloat()
-        d.setColor(color)
-        if (strokeColor != null) d.setStroke(dp(1.5f.toInt()), strokeColor)
-        return d
+    private fun assetDrawable(path: String): BitmapDrawable? {
+        return try {
+            assets.open(path).use { BitmapFactory.decodeStream(it) }?.let { BitmapDrawable(resources, it) }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun rounded(color: Int, radiusDp: Int, strokeColor: Int? = null): android.graphics.drawable.Drawable {
+        return assetDrawable("kit/a3/card/cb.png")
+            ?: assetDrawable("kit/a3/card/cb2.png")
+            ?: GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; cornerRadius = dp(radiusDp).toFloat(); setColor(color) }
     }
 
     private fun buildContent(): View {
         val root = ScrollView(this).apply {
             isFillViewport = true
-            setBackgroundColor(Color.parseColor("#0F3B4A"))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.parseColor("#0F3B4A"), Color.parseColor("#1D5F72"), Color.parseColor("#3E7532"))
-            )
+            background = assetDrawable("kit/a3/bg/10.png")
+            setBackgroundColor(Color.parseColor("#BFE6F5"))
         }
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -84,14 +88,14 @@ class LoginActivity : Activity() {
         val title = TextView(this).apply {
             text = "Mancing Perkoro"
             textSize = 26f
-            setTextColor(Color.parseColor("#FFE08A"))
+            setTextColor(Color.parseColor("#5A3A00"))
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             gravity = Gravity.CENTER
         }
         val tagline = TextView(this).apply {
             text = "Mancing bareng di satu kolam. Santai aja."
             textSize = 12.5f
-            setTextColor(Color.parseColor("#D6EEF6"))
+            setTextColor(Color.parseColor("#1D3B2A"))
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, dp(6))
         }
@@ -100,7 +104,7 @@ class LoginActivity : Activity() {
 
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(Color.argb(225, 10, 36, 48), 18, Color.argb(70, 255, 255, 255))
+            background = assetDrawable("kit/a3/card/cb2.png") ?: rounded(Color.argb(235, 255, 252, 240), 18, null)
             setPadding(dp(18), dp(14), dp(18), dp(14))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -111,10 +115,10 @@ class LoginActivity : Activity() {
         usernameInput = EditText(this).apply {
             hint = "Username (3-16 huruf, angka, garis bawah)"
             textSize = 14f
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.parseColor("#9CC7D6"))
+            setTextColor(Color.parseColor("#24323C"))
+            setHintTextColor(Color.parseColor("#6C7C86"))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-            background = rounded(Color.argb(210, 8, 34, 46), 10, Color.argb(90, 255, 255, 255))
+            background = assetDrawable("kit/a3/card/cb.png") ?: rounded(Color.WHITE, 10, null)
             setPadding(dp(12), dp(6), dp(12), dp(6))
             isSingleLine = true
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
@@ -122,10 +126,10 @@ class LoginActivity : Activity() {
         passwordInput = EditText(this).apply {
             hint = "Password (minimal 4 karakter)"
             textSize = 14f
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.parseColor("#9CC7D6"))
+            setTextColor(Color.parseColor("#24323C"))
+            setHintTextColor(Color.parseColor("#6C7C86"))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            background = rounded(Color.argb(210, 8, 34, 46), 10, Color.argb(90, 255, 255, 255))
+            background = assetDrawable("kit/a3/card/cb.png") ?: rounded(Color.WHITE, 10, null)
             setPadding(dp(12), dp(6), dp(12), dp(6))
             isSingleLine = true
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
@@ -138,15 +142,15 @@ class LoginActivity : Activity() {
         loginButton = Button(this).apply {
             text = "Login"
             textSize = 15f
-            setTextColor(Color.WHITE)
-            background = rounded(Color.parseColor("#2F9BD6"), 12)
+            setTextColor(Color.parseColor("#12364A"))
+            background = assetDrawable("kit/a3/card/cb.png")
             setOnClickListener { submit(register = false) }
         }
         registerButton = Button(this).apply {
             text = "Daftar"
             textSize = 15f
             setTextColor(Color.parseColor("#3A2200"))
-            background = rounded(Color.parseColor("#F2B134"), 12)
+            background = assetDrawable("kit/a3/card/cb2.png")
             setOnClickListener { submit(register = true) }
         }
         buttonRow.addView(loginButton, LinearLayout.LayoutParams(0, dp(40), 1f))
@@ -154,7 +158,7 @@ class LoginActivity : Activity() {
 
         errorText = TextView(this).apply {
             textSize = 12f
-            setTextColor(Color.parseColor("#FFB4A8"))
+            setTextColor(Color.parseColor("#B03A2E"))
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, 0)
         }
@@ -168,7 +172,7 @@ class LoginActivity : Activity() {
         val note = TextView(this).apply {
             text = "Uang hanya didapat dari jual ikan dan hasil ladang. Tidak ada top up, tidak ada judi."
             textSize = 10.5f
-            setTextColor(Color.parseColor("#BFE3F0"))
+            setTextColor(Color.parseColor("#1D3B2A"))
             gravity = Gravity.CENTER
             setPadding(0, dp(4), 0, 0)
         }
@@ -207,7 +211,7 @@ class LoginActivity : Activity() {
             showError("password minimal 4 karakter")
             return
         }
-        setBusy(true, if (register) "Membuat akun..." else "Masuk ke kolam...")
+        setBusy(true, if (register) "Membuat akun..." else "Masuk ke akun...")
         io.execute {
             try {
                 val resp: JSONObject = if (register) {
@@ -254,7 +258,7 @@ class LoginActivity : Activity() {
         loginButton.isEnabled = !value
         registerButton.isEnabled = !value
         errorText.text = label
-        errorText.setTextColor(if (value) Color.parseColor("#CFEAF5") else Color.parseColor("#FFB4A8"))
+        errorText.setTextColor(if (value) Color.parseColor("#1D5F72") else Color.parseColor("#B03A2E"))
     }
 
     private fun openGame() {

@@ -28,6 +28,7 @@ class GameActivity : Activity() {
         setContentView(gameView)
         gameView.onLogoutRequested = { backToLogin() }
         gameView.onAuthExpired = { backToLogin() }
+        gameView.onExitApp = { finishAndRemoveTask() }
         gameView.setOnApplyWindowInsetsListener { v, insets ->
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val safe = insets.getInsetsIgnoringVisibility(

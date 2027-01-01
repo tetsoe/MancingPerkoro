@@ -117,3 +117,86 @@ test("titles follow the level brackets", () => {
   assert.equal(titleFor(6), "Jago Nyemplung");
   assert.equal(titleFor(10), "Raja Kolam");
 });
+
+import { AREAS, applyPlayerAction, areaFor, MAP_IDS, CATALOG } from "../src/game.js";
+
+test("each pond area has its own fish and level, and all map ids are listed", () => {
+  assert.equal(AREAS.length, 5);
+  for (const id of ["kolam-1", "kolam-2", "kolam-3", "kolam-4", "kolam-5", "kota", "ladang", "rumah"]) {
+    assert.ok(MAP_IDS.includes(id));
+  }
+  const seen = new Set();
+  for (const area of AREAS) {
+    assert.ok(area.minLevel >= 1);
+    for (const f of area.fish) seen.add(f);
+    const rng = seeded(3);
+    for (let i = 0; i < 100; i++) {
+      const fish = rollFish(area.minLevel + 20, rng, area.id);
+      assert.ok(area.fish.includes(fish.species), `${area.id} rolled ${fish.species}`);
+    }
+  }
+  assert.ok(seen.has("hiu"));
+  assert.equal(areaFor("kota"), null);
+});
+
+test("shop buy checks money and adds owned items", () => {
+  const p = defaultPlayer();
+  p.money = 100;
+  let r = applyPlayerAction(p, { action: "buy", kind: "shirts", id: "biru" });
+  assert.equal(r.ok, true);
+  assert.equal(p.money, 20);
+  assert.ok(p.owned.shirts.includes("biru"));
+  r = applyPlayerAction(p, { action: "buy", kind: "shirts", id: "kuning" });
+  assert.equal(r.ok, false);
+  r = applyPlayerAction(p, { action: "equip", kind: "shirts", id: "biru" });
+  assert.equal(r.ok, true);
+  assert.equal(p.look.shirt, "biru");
+  r = applyPlayerAction(p, { action: "buy", kind: "seeds", id: "cabai" });
+  assert.equal(r.ok, true);
+  assert.equal(p.items["Bibit Cabai"], 1);
+});
+
+test("farm plant, water, grow and harvest", () => {
+  const p = defaultPlayer();
+  p.items["Bibit Cabai"] = 1;
+  const t0 = 1000000;
+  assert.equal(applyPlayerAction(p, { action: "farmPlant", plot: 0, seed: "cabai" }, t0).ok, true);
+  assert.equal(applyPlayerAction(p, { action: "farmHarvest", plot: 0 }, t0 + 50000).ok, false);
+  assert.equal(applyPlayerAction(p, { action: "farmWater", plot: 0 }, t0 + 1000).ok, true);
+  assert.equal(applyPlayerAction(p, { action: "farmHarvest", plot: 0 }, t0 + 5000).ok, false);
+  const grow = CATALOG.seeds.find((s) => s.id === "cabai").growMs;
+  assert.equal(applyPlayerAction(p, { action: "farmHarvest", plot: 0 }, t0 + 2000 + grow).ok, true);
+  assert.equal(p.produce["Cabai"], 1);
+  assert.equal(p.farm.plots[0], null);
+  const r = applyPlayerAction(p, { action: "sellProduce" }, t0 + 2000 + grow);
+  assert.equal(r.ok, true);
+  assert.equal(p.money, 50);
+});
+
+test("animals can be bought, fed and collected", () => {
+  const p = defaultPlayer();
+  p.money = 300;
+  const t0 = 500000;
+  assert.equal(applyPlayerAction(p, { action: "buy", kind: "animals", id: "kambing" }, t0).ok, true);
+  assert.equal(p.animals.length, 1);
+  assert.equal(p.money, 50);
+  assert.equal(applyPlayerAction(p, { action: "animalCollect", index: 0 }, t0).ok, false);
+  assert.equal(applyPlayerAction(p, { action: "animalFeed", index: 0 }, t0).ok, true);
+  assert.equal(p.money, 40);
+  assert.equal(applyPlayerAction(p, { action: "animalCollect", index: 0 }, t0 + 1000).ok, false);
+  assert.equal(applyPlayerAction(p, { action: "animalCollect", index: 0 }, t0 + 70000).ok, true);
+  assert.equal(p.produce["Susu Kambing"], 1);
+});
+
+test("house decoration and titles", () => {
+  const p = defaultPlayer();
+  p.money = 200;
+  assert.equal(applyPlayerAction(p, { action: "buy", kind: "furniture", id: "kasur" }).ok, true);
+  assert.equal(applyPlayerAction(p, { action: "housePlace", id: "kasur" }).ok, true);
+  assert.ok(p.house.placed.includes("kasur"));
+  assert.equal(applyPlayerAction(p, { action: "houseRemove", id: "kasur" }).ok, true);
+  assert.equal(applyPlayerAction(p, { action: "farmPlant", plot: 0, seed: "cabai" }).ok, false);
+  assert.equal(applyPlayerAction(p, { action: "setTitle", title: "Raja Kolam" }).ok, false);
+  assert.equal(applyPlayerAction(p, { action: "setTitle", title: "Pemancing Pemula" }).ok, true);
+  assert.equal(p.title, "Pemancing Pemula");
+});

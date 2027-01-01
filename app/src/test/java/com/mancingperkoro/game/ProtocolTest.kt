@@ -121,7 +121,8 @@ class ProtocolTest {
         assertEquals("https://contoh.workers.dev", Api.normalizeBase(" contoh.workers.dev/ "))
         assertEquals("https://contoh.workers.dev", Api.normalizeBase("https://contoh.workers.dev/"))
         assertEquals("http://127.0.0.1:8787", Api.normalizeBase("http://127.0.0.1:8787/"))
-        assertEquals("wss://contoh.workers.dev/ws?token=abc", Api.wsUrl("https://contoh.workers.dev", "abc"))
-        assertEquals("ws://127.0.0.1:8787/ws?token=abc", Api.wsUrl("http://127.0.0.1:8787", "abc"))
+        assertEquals("wss://contoh.workers.dev/ws?token=abc&map=kota", Api.wsUrl("https://contoh.workers.dev", "abc"))
+        assertEquals("wss://contoh.workers.dev/ws?token=abc&map=kolam-2", Api.wsUrl("https://contoh.workers.dev", "abc", "kolam-2"))
+        assertEquals("ws://127.0.0.1:8787/ws?token=abc&map=kota", Api.wsUrl("http://127.0.0.1:8787", "abc"))
     }
 }

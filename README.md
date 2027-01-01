@@ -1,27 +1,45 @@
 # Mancing Perkoro
 
-An online 2.5D fishing game for Android, built in native Kotlin. Players share one pond,
-walk the wooden dock, cast a line, wait for a bite, reel the fish in, fill a basket and
-sell the catch for money. The camera is angled and cosy: the ground is squashed on
-screen, props and characters are drawn back to front, and the pond sits in the middle of
-the village green.
-
-The game text is written in casual Indonesian.
+An online 2.5D fishing and village life game for Android, built in native Kotlin.
+Players sign in, walk around a small pixel-art world, fish in five pond areas, chat
+with others, make friends, decorate a house, grow crops, keep animals and shop for
+rods, clothes, hair, faces and furniture. The game text is written in casual Indonesian.
 
 ## Features
 
-- One shared pond room on Cloudflare Workers + Durable Objects (Asia-Pacific region).
-  Player data is owned by the server and synced over WebSocket.
-- Angled 2.5D pond, dock, shoreline, village trees and animated characters drawn on a
-  single Canvas view.
-- Full fishing loop: walk, cast, wait, bite, reel, land the fish.
-- Nine fish species unlocked by fishing level, XP and level-ups, titles, a fish basket
-  that grows with level, selling the whole basket for money, and a Gudang for items.
-- Account with username and password only: register and you are in the game at once.
-- Pond chat and tappable player profiles.
-- Lightweight offline fallback: if the server cannot be reached the pond still works
-  with a local save and reconnects on its own.
+- Eight maps on Cloudflare Workers + Durable Objects (Asia-Pacific region):
+  **Pusat Kota** (town with shop doors and gates), **Kolam 1-5** (pond areas with
+  different fish and minimum fishing levels), **Ladang** (farm with nine plots and an
+  animal pen) and **Rumah** (house interior with wallpaper, floor and placed furniture).
+  Each pond area is its own room with its own players. Map and position are stored on
+  the server.
+- Main menu after login: Profil, Teman, Chat, Peta/Area, Keranjang, Gudang, Toko,
+  Pengaturan and Keluar. The game never jumps straight into the pond; reopen the app
+  and you land on the login or main menu screen.
+- Back navigation everywhere: back closes the open panel, then returns to the main
+  menu, where a **Keluar aplikasi?** dialog asks before the app closes. **Keluar** in
+  the main menu signs out.
+- Full fishing loop: walk, cast, wait for the bite, reel the fish in. Nine fish species
+  across the five pond areas, XP, levels, titles, a basket that grows with level, and
+  selling the catch for money.
+- Three rods, three baits, shirts, hairstyles and faces (Ganti Pakaian, Ganti Rambut,
+  Ganti Wajah), furniture, wallpapers and floors in the shop. Buy with money, equip
+  what you own.
+- Friends: search players, send and answer friend requests, open a friend profile, DM
+  with unread counts, visit a friend to see their map.
+- Relationships: propose to a friend, accept or reject, a rejection notice for the
+  sender, one partner at a time, break up, partner shown on the profile.
+- Farm: buy seeds, plant, water and harvest three crops with real-time growth. Animal
+  pen: buy a goat, feed it and collect milk after its cycle.
+- House: buy furniture and place or remove it in your room; change wallpaper and floor.
+- Chat bubbles over players' heads for about five seconds, a chat history panel, and
+  direct messages. Messages go through the server and are rate limited.
+- Lightweight offline fallback: if the server cannot be reached the world still opens
+  with a local save and syncs after the next sign in.
 - Landscape only, edge-anchored HUD scaled from screen height, notch and cutout safe.
+- All visuals come from PNG image assets (world tiles, buildings, characters, icons,
+  panels, badges); code only positions, moves and composes them and draws text.
+  No shapes, gradients or paths are drawn in code.
 - APK built and published to GitHub Releases by GitHub Actions.
 
 ## Download
@@ -32,21 +50,26 @@ The only permissions are internet access and network state.
 
 ## How to play
 
-- Drag the left side of the screen to walk. Walk onto the dock or close to the pond edge.
-- Tap **Lempar** to cast. The float drops into the pond and starts to bob.
-- When the float splashes, tap **TARIK!** before the window closes.
-- Then tap **REEL!** quickly until the bar fills. Fill it before it drains and the fish
-  is yours.
+- Tap **Masuk** on the main menu to enter the world. Drag the left side of the screen
+  to walk. Tap the map name at the top-left to open the area picker and switch pond
+  areas (locked areas need a higher fishing level).
+- In town, walk to a shop door and tap it to open the shop. Gates at the map edges
+  have name labels and take you to the pond, the farm or your house.
+- On the pond, tap **Lempar** to cast. When the float splashes, tap **TARIK!** before
+  the window closes, then tap **REEL!** until the bar fills.
 - Open **Keranjang** to see your catch and **Jual Semua** to turn fish into money.
-- Open **Gudang** to see stored items. **Keluar** signs out.
+- Open **Gudang** to see stored fish and items. **Toko** sells rods, bait, looks,
+  furniture, seeds and animals.
+- **Teman** for friends, requests and proposals; **Chat** for the chat history and DMs;
+  **Peta/Area** for the map list and gates; **Profil** for your stats, title and look;
+  **Pengaturan** for settings and credits.
 
 ## Account and server
 
 The app connects to the Mancing Perkoro server at
 `https://mancing-perkoro-server.mancingperkoro.workers.dev`. That address is built into
 the app, so players do not need to enter anything. On first launch they type a username
-and a password, then press **Daftar**. The account is created, signed in and the game
-opens. On later launches they press **Login**.
+and a password, then press **Daftar**. On later launches they press **Login**.
 
 Account rules:
 
@@ -55,11 +78,14 @@ Account rules:
 - Password: at least 4 characters.
 - No email, no verification step and no other fields.
 
-The server is a single Cloudflare Worker with one Durable Object per pond. It stores
-accounts, password hashes, tokens and all player data (level, XP, money, basket, items,
-rod, farm, house, look, friends, partner and title) in Durable Object storage. Fish
-rolls, XP and selling are decided on the server, so a modified client cannot create
-fish or money.
+The server is a single Cloudflare Worker with two Durable Object classes: one account
+room (`PondRoom`, binding `ROOM`) that keeps accounts, password hashes, tokens and all
+player data (level, XP, money, basket, items, rods, looks, farm, animals, house,
+friends, partner, title, map and position), and one room per map (`MapRoom`, binding
+`MAPROOM`) that handles presence, movement, chat broadcast and fishing. Fish rolls, XP,
+growth times, prices and selling are decided on the server, so a modified client
+cannot create fish or money. The economy has no coin purchase, top-up, recharge,
+daily bonus or cash gift.
 
 ### Run the server locally
 
@@ -82,7 +108,10 @@ export CLOUDFLARE_ACCOUNT_ID=...
 npx wrangler deploy
 ```
 
-`scripts/deploy-server.sh` does the deploy after the two variables are exported.
+`wrangler.toml` declares the `MAPROOM` Durable Object binding and a v2 migration, so
+the first deploy of v0.2.0 creates the map rooms automatically. Existing accounts and
+the existing account room are kept. `scripts/deploy-server.sh` does the deploy after
+the two variables are exported.
 
 To point a local build at another server, change `defaultServerUrl` in
 `app/build.gradle.kts` before building.
@@ -99,8 +128,9 @@ cd server && npm test                    # server rule tests
 
 The screenshot tests render the real game view and login screen with Robolectric at
 1280x720, 1520x720 (left cutout 84 px), 1600x720 (right cutout 88 px) and 2340x1080
-(left cutout 100 px). They check that every HUD element, panel and button stays inside
-the safe area without overlap, and write PNGs to `app/build/screenshots`. The release
+(left cutout 100 px). They cover the main menu, town, pond, farm, house and every
+panel and dialog. They check that every HUD element, panel and button stays inside the
+safe area without text overlap, and write PNGs to `app/build/screenshots`. The release
 workflow uploads the PNGs as the `layout-screenshots` artifact on each run.
 
 The game has not been tested on a physical phone yet. Touch feel, frame rate and data
@@ -114,13 +144,14 @@ app/                     Android app (Kotlin, no web view, no heavy engine)
     game/                Fish table, progression rules, fishing state machine
     model/               Player state and wire models
     net/                 HTTPS account API, WebSocket room client, session
-    render/              Angled 2.5D world renderer and CC0 art loader
-    world/               Pond, dock and walkable area geometry
+    render/              Map background painter and PNG asset loader
+    world/               Maps, areas, gates, shops, walkable areas and item catalog
     ui/                  Login screen, game activity and full-screen game view
   src/main/assets/art/   CC0 artwork (see THIRD_PARTY_ASSETS.md)
+  src/main/assets/kit/   UI, icon, tile, building and decoration kit
   src/test/java/         Unit, layout and screenshot tests (Robolectric)
-server/                  Cloudflare Worker + Durable Object pond room
-  src/index.js           Worker routing, accounts, tokens, WebSocket room
+server/                  Cloudflare Worker + Durable Object rooms
+  src/index.js           Worker routing, accounts, tokens, map rooms, WebSocket
   src/game.js            Game rules shared with the app and the Node tests
   test/                  Node test suite
 .github/workflows/       GitHub Actions release workflow
@@ -129,8 +160,7 @@ scripts/deploy-server.sh Helper to deploy the Worker
 
 ## Roadmap
 
-The full feature set is planned across eight milestones. Each milestone ends with a
-tagged release and an APK on the Releases page.
+Each milestone ends with a tagged release and an APK on the Releases page.
 
 ### v0.1.0 - First pond (done)
 
@@ -146,55 +176,31 @@ tagged release and an APK on the Releases page.
 
 - Pond chat, player profiles and moderation tools checked on the server.
 
-### v0.2.0 - Rods and storage
+### v0.2.0 - Village world (done)
 
-- Inventory for fish and items, sell fish, money balance, rod shop with rods, bait and
-  rod upgrades.
+- Main menu, back navigation and exit dialog; no auto-enter on launch.
+- Eight maps: five pond areas with separate rooms, town with shop doors and gates,
+  farm with plots and animal pen, house interior.
+- Asset-based panels and icons, chat bubbles over heads, chat history, friends and DMs,
+  relationships, shop, looks, titles, farm, animals, house decoration, credits.
+- Map and position saved on the server.
 
-### v0.3.0 - Style and home
+### v0.3.0 - Trading and ranking
 
-- Character creation (name, male or female), clothing, pants, hair and face shops,
-  rotate the character preview. A fish strapped to the back as a cosmetic item.
-- House: buy furniture, wallpaper, floors, rotate placement, reject invalid placement,
-  visit a friend's house.
-
-### v0.4.0 - Farm
-
-- Buy farm plots, seed shop, water, fertiliser, pesticide, herbicide, vitamins, harvest,
-  flowers that can fall off, a big old tree in the field, wood, and thieves who can steal
-  the harvest. Real-time growth.
-
-### v0.5.0 - Friends, chat, ranking
-
-- Friend list, add friend, online status, trading and sending items, sending money to
-  other players.
-- World and pond chat, direct messages with a conversation list and stored history.
+- Trading and sending items, sending money to other players.
 - Leaderboards for highest fishing level, most money, best farming. Titles shown on
   profiles and in chat.
 
-### v0.6.0 - Relationships
+### v0.4.0 - Deeper farm
 
-- Send a dating request; the receiver sees it and accepts or rejects it; the sender gets
-  a rejection notice. Give flowers, break up, one partner at a time, relationship status
-  on the profile.
+- More animals (chickens, cows, pigs, dogs), fertiliser, pesticide, herbicide,
+  vitamins, flowers that can fall off, a big old tree in the field, wood, and thieves
+  who can steal the harvest. Extra farm plots.
 
 ### v1.0.0 - Stability
 
 - Performance on low-end phones (Realme 3 class), reconnect handling, screen scaling,
   anti-spam, backups and regression tests.
-
-### Later milestones also include
-
-- Three maps only: the fishing spot, the town centre for shopping, and the farm. The
-  fishing spot and the town centre each have areas 1-5: the same map, but each area is
-  its own channel with its own players.
-- Livestock: chickens (eggs), dairy cows (milk), pigs and dogs. All can be fed and feed
-  can run out.
-- Profile: main level, fishing level, money, status (healthy, hungry, tired, happy) and
-  relationship status.
-- Economy rule: money comes only from selling fish and selling farm produce. There is
-  no coin purchase, top-up, recharge, daily bonus or cash gift.
-- No board games, card games or gambling rooms.
 
 ## License
 

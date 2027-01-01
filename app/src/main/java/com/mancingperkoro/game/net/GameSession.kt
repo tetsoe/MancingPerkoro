@@ -12,34 +12,42 @@ import com.mancingperkoro.game.model.PlayerState
 import com.mancingperkoro.game.model.RemotePlayer
 import org.json.JSONObject
 import java.util.Random
+import java.util.concurrent.Executors
 
 /**
- * Holds the player data and the live room connection.
+ * Holds the player data, the account actions and the live map connection.
  * Online, the server is the source of truth. When the server cannot be reached
- * the game keeps working with a local save so the pond is never blocked.
+ * the fishing loop keeps working with a local save.
  */
 class GameSession(context: Context) {
     sealed class Event {
         object ConnectionChanged : Event()
         object PlayersChanged : Event()
+        object StateUpdated : Event()
         data class Caught(val fish: FishCatch, val levelUps: Int) : Event()
         data class CatchFull(val message: String) : Event()
         data class Sold(val amount: Int) : Event()
         data class Toast(val message: String) : Event()
-        data class Chat(val from: String, val isGm: Boolean, val text: String) : Event()
+        data class Chat(val from: String, val isGm: Boolean, val text: String, val title: String) : Event()
         data class GmList(val players: List<GmPlayer>) : Event()
         object AuthExpired : Event()
         object Kicked : Event()
+        data class MapChanged(val map: String) : Event()
     }
 
     private val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val main = Handler(Looper.getMainLooper())
     private val rng = Random()
+    private val io = Executors.newSingleThreadExecutor()
 
     val state = PlayerState()
     val others: MutableList<RemotePlayer> = mutableListOf()
     var onlineCount: Int = 1
     var online: Boolean = false
+        private set
+    var inWorld: Boolean = false
+        private set
+    var currentMap: String = "kota"
         private set
     var stopped: Boolean = false
         private set
@@ -49,7 +57,6 @@ class GameSession(context: Context) {
     private var token: String? = prefs.getString(KEY_TOKEN, null)
     private var socket: RoomSocket? = null
     private var retryScheduled = false
-    private var welcomeReceived = false
     private var pendingCatch = false
     private var pendingSell = false
 
@@ -63,6 +70,11 @@ class GameSession(context: Context) {
         prefs.edit().putString(KEY_TOKEN, token).putString(KEY_USER, username).apply()
         state.copyFrom(player)
         if (state.username.isBlank()) state.username = username
+        if (state.px == 0f && state.py == 0f) {
+            state.px = 800f
+            state.py = 600f
+        }
+        currentMap = state.map
         savePlayer()
     }
 
@@ -70,6 +82,7 @@ class GameSession(context: Context) {
         val raw = prefs.getString(KEY_PLAYER, null) ?: return false
         return try {
             state.copyFrom(PlayerState.fromJson(JSONObject(raw)))
+            currentMap = state.map
             true
         } catch (_: Exception) {
             false
@@ -80,15 +93,29 @@ class GameSession(context: Context) {
         prefs.edit().putString(KEY_PLAYER, state.toJson().toString()).apply()
     }
 
-    /** Starts the room connection. Retries on its own when the network drops. */
-    fun start() {
+    /** Connects to the current map room. */
+    fun enterWorld() {
         stopped = false
-        loadSavedPlayer()
+        inWorld = true
         if (state.username.isBlank()) state.username = savedUsername()
+        currentMap = state.map
         tryConnect()
     }
 
+    /** Leaves the map room but keeps the login. */
+    fun leaveWorld() {
+        inWorld = false
+        stopped = true
+        main.removeCallbacksAndMessages(null)
+        socket?.close()
+        socket = null
+        online = false
+        retryScheduled = false
+        emit(Event.ConnectionChanged)
+    }
+
     fun stop() {
+        inWorld = false
         stopped = true
         main.removeCallbacksAndMessages(null)
         socket?.close()
@@ -98,7 +125,8 @@ class GameSession(context: Context) {
 
     fun logout() {
         stop()
-        prefs.edit().remove(KEY_TOKEN).remove(KEY_USER).apply()
+        prefs.edit().remove(KEY_TOKEN).remove(KEY_USER).remove(KEY_PLAYER).apply()
+        token = null
     }
 
     private fun tryConnect() {
@@ -108,9 +136,8 @@ class GameSession(context: Context) {
             emit(Event.ConnectionChanged)
             return
         }
-        welcomeReceived = false
         socket?.close()
-        val s = RoomSocket(serverUrl, t)
+        val s = RoomSocket(serverUrl, t, currentMap)
         socket = s
         s.connect(object : RoomSocket.Listener {
             override fun onMessage(msg: JSONObject) {
@@ -118,15 +145,14 @@ class GameSession(context: Context) {
             }
 
             override fun onClosed(reason: String, code: Int) {
-                main.post { onSocketClosed(code) }
+                main.post { onSocketClosed(code, reason) }
             }
         })
     }
 
-    private fun onSocketClosed(code: Int) {
-        if (stopped) return
+    private fun onSocketClosed(code: Int, reason: String) {
+        if (stopped || !inWorld) return
         online = false
-        welcomeReceived = false
         if (code == KICK_CODE) {
             emit(Event.Kicked)
             return
@@ -140,7 +166,7 @@ class GameSession(context: Context) {
         retryScheduled = true
         main.postDelayed({
             retryScheduled = false
-            if (!stopped && !online) tryConnect()
+            if (!stopped && inWorld && !online) tryConnect()
         }, RETRY_MS)
     }
 
@@ -149,14 +175,18 @@ class GameSession(context: Context) {
             "welcome" -> {
                 val w = Protocol.parseWelcome(msg)
                 w.player?.let { state.copyFrom(it) }
+                if (w.map.isNotBlank()) {
+                    currentMap = w.map
+                    if (state.map != w.map) state.map = w.map
+                }
                 others.clear()
                 others.addAll(w.players)
                 onlineCount = w.online
                 online = true
-                welcomeReceived = true
                 savePlayer()
                 emit(Event.ConnectionChanged)
                 emit(Event.PlayersChanged)
+                emit(Event.StateUpdated)
             }
             "players" -> {
                 others.clear()
@@ -169,11 +199,11 @@ class GameSession(context: Context) {
                 val oldLevel = state.level
                 Protocol.parsePlayer(msg)?.let { state.copyFrom(it) }
                 if (fish != null) {
-                    // The server already added the fish to the basket in the player payload.
                     val levels = state.level - oldLevel
                     savePlayer()
                     pendingCatch = false
                     emit(Event.Caught(fish, levels))
+                    emit(Event.StateUpdated)
                 }
             }
             "catch_failed" -> {
@@ -187,16 +217,16 @@ class GameSession(context: Context) {
                 savePlayer()
                 pendingSell = false
                 emit(Event.Sold(amount))
+                emit(Event.StateUpdated)
             }
             "chat" -> {
                 val chat = Protocol.parseChat(msg)
-                if (chat.text.isNotBlank()) emit(Event.Chat(chat.from, chat.isGm, chat.text))
+                if (chat.text.isNotBlank()) emit(Event.Chat(chat.from, chat.isGm, chat.text, chat.title))
             }
             "gm_list" -> emit(Event.GmList(Protocol.parseGmList(msg)))
             "gm_denied" -> emit(Event.Toast("Aksi itu khusus moderator."))
             "sys" -> emit(Event.Toast(Protocol.errorMessage(msg)))
             "auth" -> {
-                // Token no longer valid: forget it and ask the player to sign in again.
                 token = null
                 prefs.edit().remove(KEY_TOKEN).apply()
                 online = false
@@ -205,7 +235,6 @@ class GameSession(context: Context) {
         }
     }
 
-    /** Exposed for views that need to show the current online latency-free state. */
     fun isOnline(): Boolean = online
 
     private fun send(msg: JSONObject): Boolean {
@@ -214,6 +243,9 @@ class GameSession(context: Context) {
     }
 
     fun sendMove(x: Float, y: Float, dir: Int, act: Int) {
+        if (!online) return
+        state.px = x
+        state.py = y
         send(Protocol.moveMessage(x, y, dir, act))
     }
 
@@ -223,15 +255,93 @@ class GameSession(context: Context) {
 
     fun sendChat(text: String) {
         val clean = text.trim()
-        if (clean.isNotEmpty()) send(Protocol.chatMessage(clean))
+        if (clean.isNotEmpty()) {
+            if (!online) {
+                emit(Event.Toast("Chat butuh koneksi ke server."))
+                return
+            }
+            send(Protocol.chatMessage(clean))
+        }
     }
 
     fun requestGmList() {
+        if (!online) {
+            emit(Event.Toast("Butuh koneksi ke server."))
+            return
+        }
         send(Protocol.gmMessage("list"))
     }
 
     fun sendGmAction(action: String, target: String = "", minutes: Int = 0) {
+        if (!online) {
+            emit(Event.Toast("Butuh koneksi ke server."))
+            return
+        }
         send(Protocol.gmMessage(action, target, minutes))
+    }
+
+    /** Sends an account action over HTTPS and updates the player state on success. */
+    fun sendAction(action: String, params: JSONObject = JSONObject(), onDone: ((String?, JSONObject?) -> Unit)? = null) {
+        val t = token
+        if (t.isNullOrBlank()) {
+            emit(Event.AuthExpired)
+            return
+        }
+        io.execute {
+            try {
+                val body = JSONObject(params.toString()).put("action", action)
+                val resp = Api.action(serverUrl, t, body)
+                main.post {
+                    Protocol.parsePlayer(resp)?.let {
+                        state.copyFrom(it)
+                        savePlayer()
+                    }
+                    emit(Event.StateUpdated)
+                    onDone?.invoke(null, resp)
+                }
+            } catch (e: ApiException) {
+                main.post {
+                    if ((e.message ?: "").contains("Sesi berakhir")) {
+                        emit(Event.AuthExpired)
+                    } else {
+                        emit(Event.Toast(e.message ?: "Gagal terhubung ke server."))
+                        onDone?.invoke(e.message ?: "Gagal", null)
+                    }
+                }
+            } catch (e: Exception) {
+                main.post {
+                    emit(Event.Toast("Terjadi kesalahan. Coba lagi."))
+                    onDone?.invoke("Terjadi kesalahan. Coba lagi.", null)
+                }
+            }
+        }
+    }
+
+    fun syncFromServer() {
+        if (token.isNullOrBlank()) return
+        sendAction("sync")
+    }
+
+    /** Moves the player to another map. The server stores the new map and position. */
+    fun travel(map: String, x: Float = 800f, y: Float = 600f, onDone: ((String?) -> Unit)? = null) {
+        val params = JSONObject().put("map", map).put("x", Math.round(x)).put("y", Math.round(y))
+        sendAction("travel", params) { err, _ ->
+            if (err == null) {
+                currentMap = map
+                state.map = map
+                state.px = x
+                state.py = y
+                savePlayer()
+                if (inWorld) {
+                    socket?.close()
+                    socket = null
+                    online = false
+                    tryConnect()
+                }
+                emit(Event.MapChanged(map))
+            }
+            onDone?.invoke(err)
+        }
     }
 
     /** Called when the local fishing engine landed a fish. */
@@ -283,13 +393,14 @@ class GameSession(context: Context) {
         emit(Event.Sold(amount))
     }
 
-    /** Used by screenshot tests and previews to show a plausible pond. */
+    /** Used by screenshot tests and previews. */
     fun seedForPreview(player: PlayerState, remote: List<RemotePlayer>, onlineFlag: Boolean = true) {
         state.copyFrom(player)
         others.clear()
         others.addAll(remote)
         online = onlineFlag
         onlineCount = remote.size + 1
+        currentMap = player.map
     }
 
     private fun emit(event: Event) {
@@ -302,6 +413,6 @@ class GameSession(context: Context) {
         private const val KEY_USER = "user"
         private const val KEY_PLAYER = "player_json"
         private const val RETRY_MS = 5000L
-        private const val KICK_CODE = 4001
+        const val KICK_CODE = 4001
     }
 }
