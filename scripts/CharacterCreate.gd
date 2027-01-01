@@ -1,56 +1,73 @@
 extends Control
 
-var preview: TextureRect
+var preview: AnimatedSprite2D
 var gender_options := ["male", "female"]
 var gender_idx := 0
 var skin_idx := 0
 var hair_idx := 0
 var face_idx := 0
 var clothes_idx := 0
+var status_label: Label
 var skin_colors := [Color(1,0.85,0.7), Color(0.9,0.7,0.5), Color(0.7,0.5,0.35), Color(0.45,0.3,0.2)]
-var char_sprites := ["chef", "doctor", "gardener", "jogger", "mayor", "tourist", "firefighter", "grandma"]
+var male_sprites := ["chef", "doctor", "firefighter", "mayor", "jogger"]
+var female_sprites := ["gardener", "grandma", "tourist", "doctor", "jogger"]
 
 func _ready() -> void:
+	# Restore saved index.
+	if GameState.gender == "female":
+		gender_idx = 1
+	skin_idx = GameState.skin_color
+	hair_idx = GameState.hair
+	face_idx = GameState.face
+	clothes_idx = GameState.clothes
 	_build_ui()
 	_update_preview()
 
 func _build_ui() -> void:
 	var bg = ColorRect.new()
-	bg.color = Color(0.2, 0.3, 0.45)
+	bg.color = Color(0.18, 0.28, 0.42)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
+	var panel = TextureRect.new()
+	panel.texture = load("res://assets/ui/panel.png")
+	panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	panel.stretch_mode = TextureRect.STRETCH_SCALE
+	panel.position = Vector2(40, 70)
+	panel.size = Vector2(880, 400)
+	add_child(panel)
+
 	var title = Label.new()
 	title.text = "Buat Karakter"
-	title.position = Vector2(400, 30)
-	title.add_theme_font_size_override("font_size", 26)
+	title.position = Vector2(390, 25)
+	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", Color(1, 0.95, 0.7))
+	title.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.1))
+	title.add_theme_constant_override("outline_size", 3)
 	add_child(title)
 
-	preview = TextureRect.new()
-	preview.custom_minimum_size = Vector2(160, 160)
-	preview.position = Vector2(70, 120)
-	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	preview = AnimatedSprite2D.new()
+	preview.position = Vector2(180, 230)
+	preview.scale = Vector2(1.6, 1.6)
 	add_child(preview)
 
-	var x0 = 260
-	_add_option("Gender", x0, 120, func(): _cycle("gender"))
-	_add_option("Warna Kulit", x0, 170, func(): _cycle("skin"))
+	var x0 = 360
+	_add_option("Gender", x0, 110, func(): _cycle("gender"))
+	_add_option("Warna Kulit", x0, 165, func(): _cycle("skin"))
 	_add_option("Rambut", x0, 220, func(): _cycle("hair"))
-	_add_option("Wajah", x0, 270, func(): _cycle("face"))
-	_add_option("Baju", x0, 320, func(): _cycle("clothes"))
+	_add_option("Wajah", x0, 275, func(): _cycle("face"))
+	_add_option("Baju", x0, 330, func(): _cycle("clothes"))
 
-	var btn = Button.new()
-	btn.text = "Simpan"
-	btn.position = Vector2(400, 420)
-	btn.size = Vector2(160, 40)
+	status_label = Label.new()
+	status_label.position = Vector2(360, 395)
+	status_label.size = Vector2(420, 30)
+	add_child(status_label)
+
+	var btn = _make_button("Simpan", Vector2(560, 405))
 	btn.pressed.connect(_on_save)
 	add_child(btn)
 
-	var btn2 = Button.new()
-	btn2.text = "Kembali"
-	btn2.position = Vector2(260, 420)
-	btn2.size = Vector2(120, 40)
+	var btn2 = _make_button("Kembali", Vector2(380, 405))
 	btn2.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/Login.tscn"))
 	add_child(btn2)
 
@@ -58,13 +75,33 @@ func _add_option(label: String, x: int, y: int, cb: Callable) -> void:
 	var l = Label.new()
 	l.text = label
 	l.position = Vector2(x, y)
+	l.size = Vector2(150, 30)
 	add_child(l)
-	var b = Button.new()
-	b.text = "Ganti"
-	b.position = Vector2(x + 160, y - 4)
-	b.size = Vector2(90, 32)
+	var value = Label.new()
+	value.name = "Value_" + label
+	value.position = Vector2(x + 160, y)
+	value.size = Vector2(180, 30)
+	add_child(value)
+	var b = _make_button("Ganti", Vector2(x + 350, y - 4))
+	b.size = Vector2(100, 34)
 	b.pressed.connect(cb)
 	add_child(b)
+
+func _update_option_values() -> void:
+	_set_value("Gender", gender_options[gender_idx].capitalize())
+	_set_value("Warna Kulit", str(skin_idx + 1))
+	_set_value("Rambut", str(hair_idx + 1))
+	_set_value("Wajah", str(face_idx + 1))
+	var sprites = _sprites()
+	_set_value("Baju", sprites[clothes_idx % sprites.size()].capitalize())
+
+func _set_value(label: String, text: String) -> void:
+	var node = get_node_or_null("Value_" + label)
+	if node:
+		node.text = text
+
+func _sprites() -> Array:
+	return female_sprites if gender_idx == 1 else male_sprites
 
 func _cycle(what: String) -> void:
 	match what:
@@ -81,17 +118,33 @@ func _cycle(what: String) -> void:
 			face_idx = (face_idx + 1) % 4
 			GameState.face = face_idx
 		"clothes":
-			clothes_idx = (clothes_idx + 1) % 4
+			var sprites = _sprites()
+			clothes_idx = (clothes_idx + 1) % sprites.size()
 			GameState.clothes = clothes_idx
 	_update_preview()
+	_update_option_values()
 
 func _update_preview() -> void:
-	var sprite_name = char_sprites[ (gender_idx * 4 + clothes_idx) % char_sprites.size() ]
+	var sprites = _sprites()
+	var sprite_name = sprites[clothes_idx % sprites.size()]
 	GameState.character_sprite = sprite_name
-	var tex = load("res://assets/chars/" + sprite_name + ".png")
-	if tex:
-		preview.texture = tex
+	var path = "res://assets/chars/" + sprite_name + ".tres"
+	var frames = load(path)
+	if frames and preview:
+		preview.sprite_frames = frames
+		preview.play("idle-s")
 	preview.modulate = skin_colors[skin_idx]
+
+func _make_button(text: String, pos: Vector2) -> Button:
+	var b = Button.new()
+	b.text = text
+	b.position = pos
+	b.size = Vector2(150, 40)
+	var tex = load("res://assets/ui/button-blue-normal.png")
+	if tex:
+		b.icon = tex
+		b.expand_icon = true
+	return b
 
 func _on_save() -> void:
 	GameState.gender = gender_options[gender_idx]
@@ -99,6 +152,8 @@ func _on_save() -> void:
 	GameState.hair = hair_idx
 	GameState.face = face_idx
 	GameState.clothes = clothes_idx
+	var sprites = _sprites()
+	GameState.character_sprite = sprites[clothes_idx % sprites.size()]
 	var payload = {
 		"token": GameState.token,
 		"username": GameState.player_name,
@@ -111,5 +166,9 @@ func _on_save() -> void:
 			"sprite": GameState.character_sprite
 		}
 	}
-	await Network.http_post("/api/save_character", payload)
-	get_tree().change_scene_to_file("res://scenes/World.tscn")
+	var res = await Network.http_post("/api/save_character", payload)
+	if res.has("data") and res.data.has("ok") and res.data.ok:
+		status_label.text = "Karakter tersimpan."
+		get_tree().change_scene_to_file("res://scenes/World.tscn")
+	else:
+		status_label.text = "Gagal menyimpan karakter."
