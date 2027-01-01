@@ -47,9 +47,7 @@ jobs:
           EC=$?
           echo "EXIT=$EC"
           cat /tmp/pushout.txt
-          if [ $EC -ne 0 ]; then
-            ERR=$(cat /tmp/pushout.txt)
-            curl -s -X POST -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" -H "Content-Type: application/json" \
-              https://api.github.com/repos/tetsoe/MancingPerkoro/issues \
-              -d "{\"title\":\"push debug\",\"body\":\"$ERR\"}"
-          fi
+          ERR=$(cat /tmp/pushout.txt)
+          curl -s -X POST -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" -H "Content-Type: application/json" \
+            https://api.github.com/repos/tetsoe/MancingPerkoro/issues \
+            -d "{\"title\":\"push debug exit $EC\",\"body\":\"remote=$(git remote get-url origin)\nbranch=$(git branch --show-current)\nlog=$(git log --oneline -3)\n---\n$ERR\"}"
