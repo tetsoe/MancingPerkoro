@@ -1,19 +1,20 @@
 extends Control
 
-var player: TextureRect
-var player_name_label: Label
+var player: AnimatedSprite2D
+var name_tag: Control
 var world_container: Control
 var money_label: Label
 var map_menu: Control
 var chat_panel: Control
 var inventory_panel: Control
 var shop_panel: Control
-var fishing_state: int = 0  # 0 idle, 1 casting, 2 waiting, 3 reeling
+var fishing_state: int = 0
 var fishing_timer: float = 0.0
 var fish_label: Label
 var joystick_dir: Vector2 = Vector2.ZERO
 var speed: float = 120.0
 var current_map_name: String = "kota"
+var facing: String = "s"
 
 func _ready() -> void:
 	current_map_name = GameState.current_map
@@ -26,51 +27,122 @@ func _build_world() -> void:
 	world_container.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(world_container)
 
-	# Tile background (grass)
-	var grass = load("res://assets/tiles/grass.png")
-	for y in range(0, 540, 64):
-		for x in range(0, 960, 64):
-			var t = TextureRect.new()
-			t.texture = grass
-			t.position = Vector2(x, y)
-			t.size = Vector2(64, 64)
-			world_container.add_child(t)
+	if current_map_name.begins_with("kolam"):
+		_build_lake()
+	else:
+		var grass = load("res://assets/tiles/grass.png")
+		for y in range(0, 540, 64):
+			for x in range(0, 960, 64):
+				var t = TextureRect.new()
+				t.texture = grass
+				t.position = Vector2(x, y)
+				t.size = Vector2(64, 64)
+				t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				t.stretch_mode = TextureRect.STRETCH_SCALE
+				world_container.add_child(t)
 
-	# Water patch (pond) - use water wang tile
-	var water = load("res://assets/tiles/wang-water-00.png")
-	for y in range(180, 360, 64):
-		for x in range(320, 640, 64):
-			var t = TextureRect.new()
-			t.texture = water
-			t.position = Vector2(x, y)
-			t.size = Vector2(64, 64)
-			world_container.add_child(t)
-
-	# Player
-	player = TextureRect.new()
-	var ptex = load("res://assets/chars/" + GameState.character_sprite + ".png")
-	player.texture = ptex
-	player.custom_minimum_size = Vector2(48, 48)
-	player.size = Vector2(48, 48)
-	player.position = Vector2(456, 246)
-	player.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	player.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	player = AnimatedSprite2D.new()
+	var frames = load("res://assets/chars/" + GameState.character_sprite + ".tres")
+	if frames:
+		player.sprite_frames = frames
+		player.animation = "idle-s"
+		player.play("idle-s")
+	player.position = Vector2(480, 270)
+	player.scale = Vector2(0.35, 0.35)
 	player.modulate = _skin_color()
 	world_container.add_child(player)
 
-	player_name_label = Label.new()
-	player_name_label.text = GameState.player_name
-	player_name_label.position = Vector2(player.position.x - 20, player.position.y - 22)
-	player_name_label.add_theme_font_size_override("font_size", 12)
-	player_name_label.add_theme_color_override("font_color", Color.WHITE)
-	player_name_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	player_name_label.add_theme_constant_override("outline_size", 2)
-	world_container.add_child(player_name_label)
+	name_tag = HBoxContainer.new()
+	name_tag.position = Vector2(player.position.x - 40, player.position.y - 46)
+	var nl = Label.new()
+	nl.text = GameState.player_name
+	nl.add_theme_font_size_override("font_size", 12)
+	nl.add_theme_color_override("font_color", Color(0.98, 0.95, 0.82))
+	nl.add_theme_color_override("font_outline_color", Color(0.08, 0.08, 0.1))
+	nl.add_theme_constant_override("outline_size", 1)
+	name_tag.add_child(nl)
+	if GameState.is_gm:
+		var badge = Label.new()
+		badge.text = " GM"
+		badge.add_theme_font_size_override("font_size", 10)
+		badge.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25))
+		badge.add_theme_color_override("font_outline_color", Color(0.08, 0.08, 0.1))
+		badge.add_theme_constant_override("outline_size", 1)
+		name_tag.add_child(badge)
+	world_container.add_child(name_tag)
 
 	fish_label = Label.new()
 	fish_label.position = Vector2(400, 60)
 	fish_label.size = Vector2(160, 30)
 	add_child(fish_label)
+
+func _build_lake() -> void:
+	var cols = 15
+	var rows = 9
+	var cell = 64
+	var vw = cols + 1
+	var vh = rows + 1
+	var water: Array = []
+	for vy in range(vh):
+		var row: Array = []
+		for vx in range(vw):
+			row.append(_is_lake_vertex(vx, vy, cols, rows))
+		water.append(row)
+
+	for y in range(rows):
+		for x in range(cols):
+			var mask = 0
+			if water[y][x]: mask |= 1
+			if water[y][x + 1]: mask |= 2
+			if water[y + 1][x]: mask |= 4
+			if water[y + 1][x + 1]: mask |= 8
+			var t = TextureRect.new()
+			t.texture = load("res://assets/tiles/wang-water-%02d.png" % mask)
+			t.position = Vector2(x * cell, y * cell)
+			t.size = Vector2(cell, cell)
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_SCALE
+			world_container.add_child(t)
+
+	for i in range(3):
+		var bt = TextureRect.new()
+		bt.texture = load("res://assets/tiles/road-h.png")
+		bt.position = Vector2((5 + i) * cell, 3 * cell)
+		bt.size = Vector2(cell, cell)
+		bt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bt.stretch_mode = TextureRect.STRETCH_SCALE
+		world_container.add_child(bt)
+
+	var decos = ["grass-rock.png", "grass-flowers.png", "grass-tuft.png", "dirt-stones.png"]
+	for y in range(rows):
+		for x in range(cols):
+			var wc = 0
+			if water[y][x]: wc += 1
+			if water[y][x + 1]: wc += 1
+			if water[y + 1][x]: wc += 1
+			if water[y + 1][x + 1]: wc += 1
+			if wc > 0 and wc < 4 and ((x * 7 + y * 13) % 5) == 0:
+				var d = TextureRect.new()
+				d.texture = load("res://assets/tiles/" + decos[(x + y) % decos.size()])
+				d.position = Vector2(x * cell, y * cell)
+				d.size = Vector2(cell, cell)
+				d.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				d.stretch_mode = TextureRect.STRETCH_SCALE
+				world_container.add_child(d)
+
+func _is_lake_vertex(vx: int, vy: int, cols: int, rows: int) -> bool:
+	if vx == 0 or vx == cols or vy == 0 or vy == rows:
+		return false
+	var cx = cols / 2.0
+	var cy = rows / 2.0
+	var rx = 4.2
+	var ry = 2.6
+	var dx = (vx - cx) / rx
+	var dy = (vy - cy) / ry
+	var base = dx * dx + dy * dy
+	var ang = atan2(vy - cy, vx - cx)
+	var wobble = 0.15 * sin(ang * 3.0) + 0.08 * sin(ang * 7.0)
+	return base <= (1.0 + wobble)
 
 func _skin_color() -> Color:
 	var colors = [Color(1,0.85,0.7), Color(0.9,0.7,0.5), Color(0.7,0.5,0.35), Color(0.45,0.3,0.2)]
@@ -79,7 +151,6 @@ func _skin_color() -> Color:
 	return Color.WHITE
 
 func _build_ui() -> void:
-	# Money bar
 	var money_panel = TextureRect.new()
 	money_panel.texture = load("res://assets/ui/panel.png")
 	money_panel.position = Vector2(10, 10)
@@ -90,7 +161,6 @@ func _build_ui() -> void:
 	money_label.position = Vector2(20, 18)
 	add_child(money_label)
 
-	# Map menu button
 	var map_btn = Button.new()
 	map_btn.text = "Peta"
 	map_btn.position = Vector2(850, 10)
@@ -98,7 +168,6 @@ func _build_ui() -> void:
 	map_btn.pressed.connect(_toggle_map_menu)
 	add_child(map_btn)
 
-	# Fishing button
 	var fish_btn = Button.new()
 	fish_btn.text = "Mancing"
 	fish_btn.position = Vector2(850, 60)
@@ -106,7 +175,6 @@ func _build_ui() -> void:
 	fish_btn.pressed.connect(_on_fish_button)
 	add_child(fish_btn)
 
-	# Shop button
 	var shop_btn = Button.new()
 	shop_btn.text = "Toko"
 	shop_btn.position = Vector2(850, 110)
@@ -114,7 +182,6 @@ func _build_ui() -> void:
 	shop_btn.pressed.connect(_toggle_shop)
 	add_child(shop_btn)
 
-	# Inventory button
 	var inv_btn = Button.new()
 	inv_btn.text = "Tas"
 	inv_btn.position = Vector2(850, 160)
@@ -122,7 +189,6 @@ func _build_ui() -> void:
 	inv_btn.pressed.connect(_toggle_inventory)
 	add_child(inv_btn)
 
-	# Chat button
 	var chat_btn = Button.new()
 	chat_btn.text = "Chat"
 	chat_btn.position = Vector2(850, 210)
@@ -130,7 +196,6 @@ func _build_ui() -> void:
 	chat_btn.pressed.connect(_toggle_chat)
 	add_child(chat_btn)
 
-	# Mute button
 	var mute_btn = Button.new()
 	mute_btn.text = "Suara"
 	mute_btn.position = Vector2(10, 490)
@@ -138,7 +203,6 @@ func _build_ui() -> void:
 	mute_btn.pressed.connect(func(): AudioManager.set_muted(not AudioManager.muted))
 	add_child(mute_btn)
 
-	# Back to login
 	var back_btn = Button.new()
 	back_btn.text = "Keluar"
 	back_btn.position = Vector2(100, 490)
@@ -183,11 +247,15 @@ func _toggle_map_menu() -> void:
 	AudioManager.play_sfx("switch1")
 
 func _travel_to(map: String) -> void:
+	var was_kolam = current_map_name.begins_with("kolam")
 	current_map_name = map
 	GameState.current_map = map
 	map_menu.visible = false
 	AudioManager.play_sfx("switch2")
-	# Change background tint per map
+	var now_kolam = map.begins_with("kolam")
+	if was_kolam != now_kolam:
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/World.tscn")
+		return
 	if map.begins_with("kolam"):
 		world_container.modulate = Color(0.7, 0.85, 1.0)
 	elif map == "ladang":
@@ -325,7 +393,6 @@ func _on_fish_button() -> void:
 		pass
 
 func _process(delta: float) -> void:
-	# Movement
 	var dir = Vector2.ZERO
 	if Input.is_action_pressed("move_left"): dir.x -= 1
 	if Input.is_action_pressed("move_right"): dir.x += 1
@@ -334,8 +401,17 @@ func _process(delta: float) -> void:
 	if dir != Vector2.ZERO:
 		dir = dir.normalized()
 		player.position += dir * speed * delta
-		player_name_label.position = Vector2(player.position.x - 20, player.position.y - 22)
-	# Fishing state machine
+		if abs(dir.x) > abs(dir.y):
+			facing = "e" if dir.x > 0 else "w"
+		else:
+			facing = "s" if dir.y > 0 else "n"
+		if player.animation != "walk-" + facing:
+			player.play("walk-" + facing)
+	else:
+		if player.animation != "idle-" + facing:
+			player.play("idle-" + facing)
+	if name_tag:
+		name_tag.position = Vector2(player.position.x - name_tag.size.x * 0.5, player.position.y - 44)
 	if fishing_state == 1:
 		fishing_timer += delta
 		if fishing_timer > 1.0:
@@ -352,10 +428,8 @@ func _process(delta: float) -> void:
 	elif fishing_state == 3:
 		fishing_timer += delta
 		if fishing_timer > 1.5:
-			# catch fish
 			GameState.money += 10
 			money_label.text = "Rp " + str(GameState.money)
 			fish_label.text = "Dapat ikan! +Rp10"
 			fishing_state = 0
 			fishing_timer = 0.0
-			AudioManager.play_sfx("switch4")
