@@ -31,7 +31,6 @@ jobs:
 
       - name: Install Android SDK components
         run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
           ls "$ANDROID_HOME/platform-tools" | head
 
       - name: Prepare debug keystore
@@ -52,6 +51,7 @@ jobs:
           s=s.replace('keystore/release=""','keystore/release="/home/runner/.android/debug.keystore"')
           s=s.replace('keystore/release_user=""','keystore/release_user="androiddebugkey"')
           s=s.replace('keystore/release_password=""','keystore/release_password="android"')
+          s=s.replace('gradle_build/use_gradle_build=false','gradle_build/use_gradle_build=true')
           open(p,'w').write(s)
           PY
 
