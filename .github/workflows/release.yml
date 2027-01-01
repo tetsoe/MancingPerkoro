@@ -1,0 +1,80 @@
+name: Build and Release APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test-and-release:
+    name: Test, build and publish MancingPerkoro.apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Unit, layout and screenshot tests
+        run: gradle --no-daemon testDebugUnitTest
+
+      - name: Upload layout screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-screenshots
+          path: app/build/screenshots
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Build release APK (R8)
+        run: gradle --no-daemon assembleRelease
+
+      - name: Collect APK
+        run: |
+          set -euo pipefail
+          cp app/build/outputs/apk/release/app-release.apk MancingPerkoro.apk
+          ls -l MancingPerkoro.apk
+          sha256sum MancingPerkoro.apk
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MancingPerkoro-apk
+          path: MancingPerkoro.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Mancing Perkoro ${{ github.ref_name }}
+          body: |
+            Mancing Perkoro ${{ github.ref_name }}, an online 2.5D fishing game for Android.
+
+            - Package `com.mancingperkoro.game`, minSdk 28, targetSdk 35, landscape.
+            - One shared pond: walk the dock, cast, wait for the bite, reel the fish in.
+            - Catch fish, fill the basket, sell for money, watch your fishing level grow.
+            - Accounts and player data are stored on the Cloudflare server. When the server is unreachable the game keeps working offline and syncs after the next sign in.
+            - Installable APK built by GitHub Actions from the tagged commit.
+          files: MancingPerkoro.apk
+          fail_on_unmatched_files: true
