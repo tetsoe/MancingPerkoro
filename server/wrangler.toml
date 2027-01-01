@@ -1,0 +1,19 @@
+name = "mancing-perkoro-server"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# One Durable Object is one pond. Area 1-5 of a map will be separate DO ids
+# later, so every area is its own channel with its own players.
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "PondRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PondRoom"]
+
+[vars]
+GAME_NAME = "Mancing Perkoro"
+# Optional: secret GM_PASSWORD is set with `npx wrangler secret put GM_PASSWORD`.
+# The owner account Ko_Tetsoe can only be registered when the code matches it.
