@@ -40,7 +40,8 @@ Nothing in this project comes from the Avatar TeamMobi game files.
   - `tree_01.png` (bigtree01)
   - `tree_02.png` (bigtree03)
   - `bush_01.png` (bush01)
-- Changes: downscaled to a maximum of 140 px on the longest side and reduced to a 128-colour palette.
+- Changes: downscaled to a maximum of 140 px on the longest side. `tree_02.png` and `bush_01.png`
+  use a 128-colour palette; `tree_01.png` is stored as RGBA so its soft leaf edges keep full alpha.
 
 ## Project artwork
 
