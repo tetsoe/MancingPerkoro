@@ -44,6 +44,11 @@ jobs:
           cd $GITHUB_WORKSPACE
           echo "--- remote ---"
           git remote -v
-          echo "--- pushing ---"
+          echo "--- config ---"
+          git config --list | grep -i url
+          echo "--- try push to test branch ---"
+          git push origin HEAD:refs/heads/test-push-apply 2>&1
+          echo "EXIT_TEST=$?"
+          echo "--- try push to main ---"
           git push origin main 2>&1
-          echo "EXIT=$?"
+          echo "EXIT_MAIN=$?"
