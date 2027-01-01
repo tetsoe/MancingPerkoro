@@ -1,0 +1,29 @@
+name: Apply moderation patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply patch
+        run: |
+          set -euo pipefail
+          cat .patch/p0 .patch/p1 .patch/p2 .patch/p3 | base64 -d | gunzip > /tmp/all.patch
+          git apply --whitespace=nowarn /tmp/all.patch
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "tetsoe"
+          git config user.email "168866581+tetsoe@users.noreply.github.com"
+          git add -A
+          git rm -r .patch .github/workflows/apply-moderation-patch.yml
+          git commit -m "Add pond chat, profiles and server-checked moderation for v0.1.2"
+          git push origin HEAD:main
