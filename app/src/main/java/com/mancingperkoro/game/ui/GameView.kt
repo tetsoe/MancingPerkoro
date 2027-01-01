@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -46,6 +47,7 @@ class GameView(context: Context) : View(context) {
     private val textRegular = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
     private val rect2 = RectF()
+    private val linePath = Path()
 
     // Safe area (cutout / rounded corners), in pixels.
     private var safeL = 0f
@@ -87,7 +89,7 @@ class GameView(context: Context) : View(context) {
     private var escapeResetAt = 0f
 
     private val bobber = BobberState()
-    private val localActor = Actor("", px, py, pDir, 0, false, true, false)
+    private val localActor = Actor("", px, py, pDir, 0, false, true)
 
     var live = true
     var onLogoutRequested: (() -> Unit)? = null
@@ -130,7 +132,6 @@ class GameView(context: Context) : View(context) {
     private fun onSessionEvent(event: GameSession.Event) {
         val s = session.state
         localActor.name = s.username.ifBlank { localActor.name }
-        localActor.gm = s.isGm
         when (event) {
             is GameSession.Event.ConnectionChanged -> {
                 if (session.online) toast("Nyambung! Selamat mancing, ${s.username}.")
@@ -292,8 +293,8 @@ class GameView(context: Context) : View(context) {
         localActor.moving = pMoving
         localActor.isLocal = true
         localActor.name = state.username.ifBlank { localActor.name }
-        localActor.gm = state.isGm
 
+        val interval = 2.8f
         val remoteActors = ArrayList<Actor>(session.others.size)
         for (rp in session.others) {
             if (rp.name.equals(state.username, ignoreCase = true)) continue
@@ -308,7 +309,7 @@ class GameView(context: Context) : View(context) {
             pos[0] += dx * k
             pos[1] += dy * k
             val moving = hypot(dx, dy) > 1.5f
-            remoteActors.add(Actor(rp.name, pos[0], pos[1], rp.dir, rp.act, moving, false, rp.gm))
+            remoteActors.add(Actor(rp.name, pos[0], pos[1], rp.dir, rp.act, moving, false))
         }
 
         bobber.visible = engine.phase == Phase.WAITING || engine.phase == Phase.BITE || engine.phase == Phase.REELING || engine.phase == Phase.CAUGHT
@@ -343,8 +344,8 @@ class GameView(context: Context) : View(context) {
         canvas.drawText(state.level.toString(), p.left + 38f * u, p.top + 49f * u, text)
 
         text.textAlign = Paint.Align.LEFT
-        val name = if (state.isGm) "★ ${state.username}" else state.username.ifBlank { "Pemancing" }
-        text.color = if (state.isGm) Color.parseColor("#FFD86B") else Color.WHITE
+        val name = state.username.ifBlank { "Pemancing" }
+        text.color = Color.WHITE
         text.textSize = 17f * u
         canvas.drawText(ellipsize(name, text, p.width() - 186f * u), p.left + 72f * u, p.top + 26f * u, text)
         textRegular.color = Color.parseColor("#A9D8EA")
@@ -462,10 +463,10 @@ class GameView(context: Context) : View(context) {
         canvas.drawCircle(kx, ky, r * 0.42f, fill)
         fill.color = Color.argb(120, 47, 155, 214)
         canvas.drawCircle(kx, ky, r * 0.26f, fill)
-        textRegular.color = Color.argb(190, 255, 255, 255)
-        textRegular.textAlign = Paint.Align.CENTER
-        textRegular.textSize = 11f * u
-        canvas.drawText("geser buat jalan", c.x, c.y + r + 20f * u, textRegular)
+        text.color = Color.argb(190, 255, 255, 255)
+        text.textAlign = Paint.Align.CENTER
+        text.textSize = 11f * u
+        canvas.drawText("geser buat jalan", c.x, c.y + r + 20f * u, textRegular.apply { color = Color.argb(190, 255, 255, 255); textAlign = Paint.Align.CENTER; textSize = 11f * u })
     }
 
     private fun drawActionButton(canvas: Canvas, hud: HudLayout, u: Float, state: PlayerState) {
@@ -556,6 +557,7 @@ class GameView(context: Context) : View(context) {
         text.color = Color.WHITE
         text.textSize = 22f * u
         canvas.drawText(ellipsize(fish.name, text, r.width() - 150f * u), r.left + 136f * u, r.top + 64f * u, text)
+        text.color = Color.parseColor("#BFE3F0")
         textRegular.textAlign = Paint.Align.LEFT
         textRegular.textSize = 13.5f * u
         textRegular.color = Color.parseColor("#CFEAF5")
@@ -799,8 +801,12 @@ class GameView(context: Context) : View(context) {
                     toast("Deketin dulu ke kolam atau ke dermaga, bro.")
                     return
                 }
-                engine.cast(session.state.level)
-                session.sendCast()
+                if (engine.cast(session.state.level)) {
+                    session.sendCast()
+                    if (session.online) {
+                        // Server only stores presence; fish rolls happen on catch.
+                    }
+                }
             }
             else -> Unit
         }
@@ -845,8 +851,8 @@ class GameView(context: Context) : View(context) {
     fun closeBoundsForTest(): RectF = closeBtnRect(panelRect())
     fun logoutBoundsForTest(): RectF = logoutBtnRect(panelRect())
 
-    fun seedPreviewPlayer(username: String = "Ko_Tetsoe", level: Int = 4, xp: Int = 35, money: Int = 1250) {
-        val state = PlayerState(username = username, level = level, xp = xp, money = money, isGm = true)
+    fun seedPreviewPlayer(username: String = "BudiMancing", level: Int = 4, xp: Int = 35, money: Int = 1250) {
+        val state = PlayerState(username = username, level = level, xp = xp, money = money)
         state.basket.addAll(
             listOf(
                 FishCatch("guppy", "Guppy Kecil", 0.18, 18, 8, "Umum"),
@@ -859,12 +865,11 @@ class GameView(context: Context) : View(context) {
         state.items["Joran Bambu"] = 1
         state.items["Keranjang Rotan"] = 1
         val remote = listOf(
-            RemotePlayer("BudiMancing", 760f, 880f, 1, 1, false),
-            RemotePlayer("Sari_Ngelem", 930f, 990f, -1, 0, false),
-            RemotePlayer("JuraganLele", 620f, 1010f, 1, 2, false)
+            RemotePlayer("Sari_Ngelem", 760f, 880f, 1, 1),
+            RemotePlayer("JuraganLele", 930f, 990f, -1, 0),
+            RemotePlayer("Andi_Mancing", 620f, 1010f, 1, 2)
         )
         session.seedForPreview(state, remote, onlineFlag = true)
         localActor.name = username
-        localActor.gm = true
     }
 }

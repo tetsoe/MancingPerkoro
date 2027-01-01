@@ -11,6 +11,7 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import com.mancingperkoro.game.world.World
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.sin
 
 /** A character or prop placed in the world, drawn sorted by its ground Y. */
@@ -21,8 +22,7 @@ class Actor(
     var dir: Int = 0,
     var act: Int = 0,
     var moving: Boolean = false,
-    var isLocal: Boolean = false,
-    var gm: Boolean = false
+    var isLocal: Boolean = false
 )
 
 data class BobberState(
@@ -36,8 +36,8 @@ data class BobberState(
  * Draws the Perkoro pond in an angled 2.5D view.
  *
  * World coordinates are plain top-down floats. Y is squashed by [Y_SQUASH] on screen and
- * all props and characters are painted back-to-front, so the pond reads like the old
- * Avatar TeamMobi fishing spots. Everything is vector except the CC0 fish, tree and bush
+ * all props and characters are painted back-to-front, so the pond reads like a warm
+ * village fishing spot. Everything is vector except the CC0 fish, tree and bush
  * bitmaps from assets/art.
  */
 class WorldRenderer(private val art: Art) {
@@ -51,9 +51,9 @@ class WorldRenderer(private val art: Art) {
     private val path = Path()
 
     var viewW = 0f
-        private set
+    private set
     var viewH = 0f
-        private set
+    private set
     var scale = 1f
         private set
     private var camX = World.WIDTH / 2f
@@ -163,9 +163,9 @@ class WorldRenderer(private val art: Art) {
         path.close()
         paint.color = Color.parseColor("#B8926A")
         canvas.drawPath(path, paint)
-        stroke.strokeWidth = 3f * scale
-        stroke.color = Color.argb(50, 70, 45, 20)
-        canvas.drawPath(path, stroke)
+        paint.color = Color.argb(40, 70, 45, 20)
+        canvas.drawPath(path, stroke.apply { strokeWidth = 3f * scale; color = Color.argb(50, 70, 45, 20) })
+        stroke.color = Color.WHITE
     }
 
     private fun drawFarBank(canvas: Canvas) {
@@ -438,7 +438,7 @@ class WorldRenderer(private val art: Art) {
             paint.color = Color.parseColor("#E4572E")
             rect.set(sx - 22f * s, headCy - 26f * s, sx + 22f * s, headCy - 10f * s)
             canvas.drawRoundRect(rect, 9f * s, 9f * s, paint)
-            rect.set(sx - 26f * s, headCy - 14f * s, sx + 30f * s * flip, headCy - 8f * s)
+            rect.set(sx - 26f * s * 1f, headCy - 14f * s, sx + 30f * s * flip, headCy - 8f * s)
             canvas.drawRoundRect(rect, 4f * s, 4f * s, paint)
         }
 
@@ -472,19 +472,14 @@ class WorldRenderer(private val art: Art) {
             stroke.strokeCap = Paint.Cap.BUTT
         }
 
-        // GM badge and name tag.
+        // Name tag.
         val tagY = sy - h - 22f * s
-        val label = if (a.gm) "★ ${a.name}" else a.name
+        val label = a.name
         textPaint.textSize = 14f * s
         val tw = textPaint.measureText(label)
         rect.set(sx - tw / 2f - 12f * s, tagY - 15f * s, sx + tw / 2f + 12f * s, tagY + 7f * s)
         paint.color = if (a.isLocal) Color.argb(215, 20, 70, 95) else Color.argb(160, 18, 32, 40)
         canvas.drawRoundRect(rect, 10f * s, 10f * s, paint)
-        if (a.gm) {
-            stroke.color = Color.parseColor("#F2C14E")
-            stroke.strokeWidth = 2f * s
-            canvas.drawRoundRect(rect, 10f * s, 10f * s, stroke)
-        }
         textPaint.color = if (a.isLocal) Color.parseColor("#FFE9A8") else Color.WHITE
         canvas.drawText(label, sx, tagY, textPaint)
     }
