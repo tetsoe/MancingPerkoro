@@ -94,6 +94,9 @@ function normalizePlayer(account) {
     }
   }
   p.look = { ...d.look, ...(p.look && typeof p.look === "object" ? p.look : {}) };
+  if (typeof p.gender !== "string") p.gender = "male";
+  if (!p.character || typeof p.character !== "object") p.character = { ...d.character };
+  p.character = { ...d.character, ...p.character };
   p.owned = { ...d.owned, ...(p.owned && typeof p.owned === "object" ? p.owned : {}) };
   for (const k of Object.keys(d.owned)) {
     if (!Array.isArray(p.owned[k])) p.owned[k] = [...d.owned[k]];
@@ -136,7 +139,7 @@ export default {
       return json({
         ok: true,
         game: "Mancing Perkoro",
-        version: "0.2.0",
+        version: "0.2.1",
         region: REGION,
         fish: FISH.length,
         maps: MAP_IDS.length
@@ -177,6 +180,7 @@ export class PondRoom extends DurableObject {
     const url = new URL(request.url);
     if (url.pathname === "/api/register" && request.method === "POST") return this.handleRegister(request);
     if (url.pathname === "/api/login" && request.method === "POST") return this.handleLogin(request);
+    if (url.pathname === "/api/save_character" && request.method === "POST") return this.handleSaveCharacter(request);
     if (url.pathname === "/api/action" && request.method === "POST") return this.handleAction(request);
     if (url.pathname === "/internal/auth") return this.internalAuth(url);
     if (url.pathname === "/internal/account") return this.internalAccount(url);
@@ -253,6 +257,27 @@ export class PondRoom extends DurableObject {
     if (account.player.banned) return json({ error: "akun kamu diblokir" }, 403);
     const token = await this.issueToken(account);
     return json({ token, player: publicPlayer(account) });
+  }
+
+  async handleSaveCharacter(request) {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Format data salah." }, 400); }
+    const account = await this.accountForToken(String(body.token || ""));
+    if (!account) return json({ error: "Sesi berakhir." }, 401);
+    normalizePlayer(account);
+    const c = body.character && typeof body.character === "object" ? body.character : {};
+    const gender = c.gender === "female" ? "female" : "male";
+    account.player.gender = gender;
+    account.player.character = {
+      gender,
+      skin: Number.isFinite(c.skin) ? Math.max(0, Math.min(3, Math.trunc(c.skin))) : 0,
+      hair: Number.isFinite(c.hair) ? Math.max(0, Math.min(3, Math.trunc(c.hair))) : 0,
+      face: Number.isFinite(c.face) ? Math.max(0, Math.min(3, Math.trunc(c.face))) : 0,
+      clothes: Number.isFinite(c.clothes) ? Math.max(0, Math.min(3, Math.trunc(c.clothes))) : 0,
+      sprite: String(c.sprite || "chef")
+    };
+    await this.saveAccount(account);
+    return json({ ok: true, player: publicPlayer(account) });
   }
 
   async getAccount(username) {
