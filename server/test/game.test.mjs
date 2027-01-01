@@ -122,7 +122,7 @@ import { AREAS, applyPlayerAction, areaFor, MAP_IDS, CATALOG } from "../src/game
 
 test("each pond area has its own fish and level, and all map ids are listed", () => {
   assert.equal(AREAS.length, 5);
-  for (const id of ["kolam-1", "kolam-2", "kolam-3", "kolam-4", "kolam-5", "kota", "ladang", "rumah"]) {
+  for (const id of ["kolam-1", "kolam-2", "kolam-3", "kolam-4", "kolam-5", "kota", "ladang"]) {
     assert.ok(MAP_IDS.includes(id));
   }
   const seen = new Set();
@@ -188,14 +188,8 @@ test("animals can be bought, fed and collected", () => {
   assert.equal(p.produce["Susu Kambing"], 1);
 });
 
-test("house decoration and titles", () => {
+test("titles", () => {
   const p = defaultPlayer();
-  p.money = 200;
-  assert.equal(applyPlayerAction(p, { action: "buy", kind: "furniture", id: "kasur" }).ok, true);
-  assert.equal(applyPlayerAction(p, { action: "housePlace", id: "kasur" }).ok, true);
-  assert.ok(p.house.placed.includes("kasur"));
-  assert.equal(applyPlayerAction(p, { action: "houseRemove", id: "kasur" }).ok, true);
-  assert.equal(applyPlayerAction(p, { action: "farmPlant", plot: 0, seed: "cabai" }).ok, false);
   assert.equal(applyPlayerAction(p, { action: "setTitle", title: "Raja Kolam" }).ok, false);
   assert.equal(applyPlayerAction(p, { action: "setTitle", title: "Pemancing Pemula" }).ok, true);
   assert.equal(p.title, "Pemancing Pemula");

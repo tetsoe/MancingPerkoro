@@ -22,7 +22,7 @@ export const AREAS = [
   { id: "kolam-5", name: "Kolam 5 - Legenda", minLevel: 10, fish: ["todak", "gabus", "hiu"] }
 ];
 
-export const MAP_IDS = ["kolam-1", "kolam-2", "kolam-3", "kolam-4", "kolam-5", "kota", "ladang", "rumah"];
+export const MAP_IDS = ["kolam-1", "kolam-2", "kolam-3", "kolam-4", "kolam-5", "kota", "ladang"];
 
 export const TITLES = [
   { level: 0, name: "" },
@@ -44,44 +44,25 @@ export const CATALOG = {
     { id: "kilat", name: "Umpan Kilat", price: 40 }
   ],
   shirts: [
-    { id: "kaos", name: "Kaos Polos", price: 0 },
-    { id: "biru", name: "Baju Biru", price: 80 },
-    { id: "kuning", name: "Baju Kuning", price: 160 }
+    { id: "kaos", name: "Kaos Polos", price: 0, gender: "all" },
+    { id: "biru", name: "Baju Biru", price: 80, gender: "male" },
+    { id: "kuning", name: "Baju Kuning", price: 160, gender: "female" }
   ],
   hairs: [
-    { id: "pendek", name: "Rambut Pendek", price: 0 },
-    { id: "ikal", name: "Rambut Ikal", price: 60 },
-    { id: "panjang", name: "Rambut Panjang", price: 120 },
-    { id: "jambul", name: "Rambut Jambul", price: 200 }
+    { id: "pendek", name: "Rambut Pendek", price: 0, gender: "male" },
+    { id: "ikal", name: "Rambut Ikal", price: 60, gender: "all" },
+    { id: "panjang", name: "Rambut Panjang", price: 120, gender: "female" },
+    { id: "jambul", name: "Rambut Jambul", price: 200, gender: "male" }
   ],
   faces: [
-    { id: "bulat", name: "Wajah Bulat", price: 0 },
-    { id: "ceria", name: "Wajah Ceria", price: 60 },
-    { id: "kalem", name: "Wajah Kalem", price: 120 },
-    { id: "tegas", name: "Wajah Tegas", price: 180 }
+    { id: "bulat", name: "Wajah Bulat", price: 0, gender: "all" },
+    { id: "ceria", name: "Wajah Ceria", price: 60, gender: "all" },
+    { id: "kalem", name: "Wajah Kalem", price: 120, gender: "female" },
+    { id: "tegas", name: "Wajah Tegas", price: 180, gender: "male" }
   ],
-  furniture: [
-    { id: "kasur", name: "Kasur", price: 120, tile: 96 },
-    { id: "meja", name: "Meja", price: 80, tile: 104 },
-    { id: "kursi", name: "Kursi", price: 40, tile: 92 },
-    { id: "lemari", name: "Lemari", price: 150, tile: 54 },
-    { id: "tanaman", name: "Pot Bunga", price: 50, tile: 86 },
-    { id: "lampu", name: "Lampu Taman", price: 70, tile: 51 },
-    { id: "rak", name: "Rak Putih", price: 110, tile: 56 },
-    { id: "jam", name: "Jam Dinding", price: 60, tile: 44 }
-  ],
-  wallpapers: [
-    { id: "polos", name: "Dinding Krem", price: 0, tile: 93 },
-    { id: "kayu", name: "Dinding Kayu", price: 100, tile: 16 },
-    { id: "bunga", name: "Dinding Bunga", price: 140, tile: 11 },
-    { id: "hijau", name: "Dinding Hijau", price: 120, tile: 57 }
-  ],
-  floors: [
-    { id: "kayu", name: "Lantai Kayu", price: 0, tile: 16 },
-    { id: "keramik", name: "Lantai Keramik", price: 100, tile: 1 },
-    { id: "batu", name: "Lantai Batu", price: 120, tile: 80 },
-    { id: "pasir", name: "Lantai Pasir", price: 80, tile: 100 }
-  ],
+  furniture: [],
+  wallpapers: [],
+  floors: [],
   seeds: [
     { id: "cabai", name: "Bibit Cabai", price: 20, growMs: 30000, label: "Cabai", sell: 50 },
     { id: "jagung", name: "Bibit Jagung", price: 35, growMs: 60000, label: "Jagung", sell: 90 },
@@ -138,6 +119,8 @@ export function defaultPlayer() {
     map: "kota",
     x: 800,
     y: 560,
+    gender: "male",
+    character: { gender: "male", skin: 0, hair: 0, face: 0, clothes: 0, sprite: "chef" },
     look: { shirt: "kaos", hair: "pendek", face: "bulat" },
     owned: {
       rods: ["bambu"],
@@ -265,6 +248,7 @@ export function applyPlayerAction(player, action, now = Date.now()) {
     const kind = String(action.kind || "");
     const entry = catalogEntry(kind, String(action.id || ""));
     if (!entry) return fail("Barang tidak ditemukan.");
+    if (entry.gender && entry.gender !== "all" && entry.gender !== player.gender) return fail("Barang ini tidak sesuai dengan karaktermu.");
     if (player.money < entry.price) return fail("Uangmu belum cukup.");
     if (kind === "bait" || kind === "seeds") {
       player.money -= entry.price;
@@ -292,6 +276,7 @@ export function applyPlayerAction(player, action, now = Date.now()) {
     const id = String(action.id || "");
     const entry = catalogEntry(kind, id);
     if (!entry) return fail("Barang tidak ditemukan.");
+    if (entry.gender && entry.gender !== "all" && entry.gender !== player.gender) return fail("Barang ini tidak sesuai dengan karaktermu.");
     if (!player.owned[kind] || !player.owned[kind].includes(id)) return fail("Kamu belum punya barang itu.");
     if (kind === "shirts") player.look.shirt = id;
     else if (kind === "hairs") player.look.hair = id;
