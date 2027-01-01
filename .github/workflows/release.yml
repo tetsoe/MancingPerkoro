@@ -1,85 +1,74 @@
 name: Build and Release APK
 
 on:
-  workflow_dispatch:
   push:
     tags:
-      - "v*"
-
-permissions:
-  contents: write
-
-concurrency:
-  group: release-apk-${{ github.ref }}
-  cancel-in-progress: false
+      - 'v*'
+  workflow_dispatch:
 
 jobs:
-  test-and-release:
-    name: Test, build and publish MancingPerkoro.apk
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
-      - name: Set up Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Unit, layout and screenshot tests
-        run: gradle --no-daemon testDebugUnitTest
-
-      - name: Upload layout screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: layout-screenshots
-          path: app/build/screenshots
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Build release APK (R8)
-        run: gradle --no-daemon assembleRelease
-
-      - name: Collect APK
+      - name: Install Godot
         run: |
-          set -euo pipefail
-          cp app/build/outputs/apk/release/app-release.apk MancingPerkoro.apk
-          ls -l MancingPerkoro.apk
-          sha256sum MancingPerkoro.apk
+          wget -q https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.8-stable_linux.x86_64
+          echo "/tmp/godot" >> $GITHUB_PATH
 
-      - name: Upload workflow artifact
+      - name: Download export templates
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz -O /tmp/templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          cd ~/.local/share/godot/export_templates/4.8.stable
+          unzip -q /tmp/templates.tpz
+
+      - name: Import project
+        run: |
+          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --import . || true
+
+      - name: Export APK
+        run: |
+          mkdir -p build
+          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --export-release "Android" build/MancingPerkoro.apk
+
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MancingPerkoro-apk
-          path: MancingPerkoro.apk
-          if-no-files-found: error
+          name: MancingPerkoro
+          path: build/MancingPerkoro.apk
 
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Mancing Perkoro ${{ github.ref_name }}
+          files: build/MancingPerkoro.apk
           body: |
-            Mancing Perkoro ${{ github.ref_name }}, an online 2.5D fishing and village life game for Android.
+            Rilis v0.2.1 Mancing Perkoro.
 
-            - Package `com.mancingperkoro.game`, minSdk 28, targetSdk 35, landscape.
-            - Register with username and password only; the game opens at the main menu. No email, no verification, no terms checkbox.
-            - Main menu: Profil, Teman, Chat, Peta/Area, Keranjang, Gudang, Toko, Pengaturan, Keluar. Back returns to the menu, and the menu asks before closing the app.
-            - Eight maps: Pusat Kota with shop doors and gates, five pond areas (Kolam 1-5) each with its own room, fish and level, Ladang with farm plots and an animal pen, and Rumah with furniture, wallpaper and floor.
-            - Full fishing loop, nine fish species, XP, levels, titles, basket and selling.
-            - Shop for rods, bait, clothes, hair, faces, furniture, wallpaper, floors, seeds and animals.
-            - Friends, friend requests, DMs, chat history, chat bubbles over heads, proposals and partner status.
-            - Map and position are stored on the server. Accounts and player data live on Cloudflare Workers + Durable Objects; the server address is built in.
-            - All visuals are PNG image assets; code only positions and composes them.
-            - Installable APK built by GitHub Actions from the tagged commit.
-          files: MancingPerkoro.apk
-          fail_on_unmatched_files: true
+            Fitur utama:
+            - Buat karakter saat daftar dengan pilihan gender, kulit, rambut, wajah, baju
+            - Sprite karakter utuh 4 arah dengan animasi jalan
+            - Peta kolam, kota, dan ladang dengan aset tile
+            - Menu Peta untuk pindah area
+            - Panel dan tombol menggunakan aset UI
+            - Chat bubble menyesuaikan panjang teks
+            - Judul hanya tampil di profil
+            - Suara dan animasi dasar
+            - Peta Rumah dan toko perabot dihapus
+            - Item tampilan khusus gender, server menolak pembelian yang tidak sesuai
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
