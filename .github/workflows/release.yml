@@ -69,15 +69,17 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Mancing Perkoro ${{ github.ref_name }}
           body: |
-            Mancing Perkoro ${{ github.ref_name }}, an online 2.5D fishing game for Android.
+            Mancing Perkoro ${{ github.ref_name }}, an online 2.5D fishing and village life game for Android.
 
             - Package `com.mancingperkoro.game`, minSdk 28, targetSdk 35, landscape.
-            - Register with username and password only; the game opens at once. No email, no verification, no terms checkbox.
-            - One shared pond: walk the dock, cast, wait for the bite, reel the fish in.
-            - Catch fish, fill the basket, sell for money, watch your fishing level grow.
-            - Pond chat and tappable player profiles.
-            - Moderation actions checked and stored on the server.
-            - Accounts and player data are stored on the Cloudflare server. The server address is built in. When the server is unreachable the game keeps working offline and syncs after the next sign in.
+            - Register with username and password only; the game opens at the main menu. No email, no verification, no terms checkbox.
+            - Main menu: Profil, Teman, Chat, Peta/Area, Keranjang, Gudang, Toko, Pengaturan, Keluar. Back returns to the menu, and the menu asks before closing the app.
+            - Eight maps: Pusat Kota with shop doors and gates, five pond areas (Kolam 1-5) each with its own room, fish and level, Ladang with farm plots and an animal pen, and Rumah with furniture, wallpaper and floor.
+            - Full fishing loop, nine fish species, XP, levels, titles, basket and selling.
+            - Shop for rods, bait, clothes, hair, faces, furniture, wallpaper, floors, seeds and animals.
+            - Friends, friend requests, DMs, chat history, chat bubbles over heads, proposals and partner status.
+            - Map and position are stored on the server. Accounts and player data live on Cloudflare Workers + Durable Objects; the server address is built in.
+            - All visuals are PNG image assets; code only positions and composes them.
             - Installable APK built by GitHub Actions from the tagged commit.
           files: MancingPerkoro.apk
           fail_on_unmatched_files: true
