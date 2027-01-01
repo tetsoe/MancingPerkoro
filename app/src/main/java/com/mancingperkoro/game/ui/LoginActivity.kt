@@ -1,7 +1,6 @@
 package com.mancingperkoro.game.ui
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -15,7 +14,6 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -33,10 +31,7 @@ class LoginActivity : Activity() {
     private lateinit var session: GameSession
     private lateinit var usernameInput: EditText
     private lateinit var passwordInput: EditText
-    private lateinit var gmInput: EditText
-    private lateinit var termsCheck: CheckBox
     private lateinit var errorText: TextView
-    private lateinit var serverButton: Button
     private lateinit var loginButton: Button
     private lateinit var registerButton: Button
     private val io = Executors.newSingleThreadExecutor()
@@ -94,7 +89,7 @@ class LoginActivity : Activity() {
             gravity = Gravity.CENTER
         }
         val tagline = TextView(this).apply {
-            text = "Mancing bareng di satu kolam. Santai aja, kayak zaman dulu."
+            text = "Mancing bareng di satu kolam. Santai aja."
             textSize = 12.5f
             setTextColor(Color.parseColor("#D6EEF6"))
             gravity = Gravity.CENTER
@@ -106,7 +101,7 @@ class LoginActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(Color.argb(225, 10, 36, 48), 18, Color.argb(70, 255, 255, 255))
-            setPadding(dp(18), dp(10), dp(18), dp(10))
+            setPadding(dp(18), dp(14), dp(18), dp(14))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -114,7 +109,7 @@ class LoginActivity : Activity() {
         }
 
         usernameInput = EditText(this).apply {
-            hint = "Nama pancing (3-16 huruf/angka)"
+            hint = "Username (3-16 huruf, angka, garis bawah)"
             textSize = 14f
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#9CC7D6"))
@@ -125,7 +120,7 @@ class LoginActivity : Activity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         }
         passwordInput = EditText(this).apply {
-            hint = "Sandi (minimal 6 karakter)"
+            hint = "Password (minimal 4 karakter)"
             textSize = 14f
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#9CC7D6"))
@@ -135,41 +130,13 @@ class LoginActivity : Activity() {
             isSingleLine = true
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         }
-        gmInput = EditText(this).apply {
-            hint = "Kode GM (khusus pemilik Ko_Tetsoe)"
-            textSize = 14f
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.parseColor("#9CC7D6"))
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            background = rounded(Color.argb(210, 8, 34, 46), 10, Color.argb(90, 255, 255, 255))
-            setPadding(dp(12), dp(6), dp(12), dp(6))
-            isSingleLine = true
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-        }
-
-        val termsRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        termsCheck = CheckBox(this).apply {
-            setTextColor(Color.parseColor("#D6EEF6"))
-            buttonTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#FFD86B"))
-        }
-        val termsLabel = TextView(this).apply {
-            text = "Saya setuju dengan syarat & ketentuan"
-            textSize = 12.5f
-            setTextColor(Color.parseColor("#D6EEF6"))
-            setOnClickListener { showTerms() }
-        }
-        termsRow.addView(termsCheck, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(30)))
-        termsRow.addView(termsLabel)
 
         val buttonRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
         loginButton = Button(this).apply {
-            text = "Masuk"
+            text = "Login"
             textSize = 15f
             setTextColor(Color.WHITE)
             background = rounded(Color.parseColor("#2F9BD6"), 12)
@@ -182,8 +149,7 @@ class LoginActivity : Activity() {
             background = rounded(Color.parseColor("#F2B134"), 12)
             setOnClickListener { submit(register = true) }
         }
-        val lpBtn = LinearLayout.LayoutParams(0, dp(40), 1f)
-        buttonRow.addView(loginButton, lpBtn)
+        buttonRow.addView(loginButton, LinearLayout.LayoutParams(0, dp(40), 1f))
         buttonRow.addView(registerButton, LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginStart = dp(10) })
 
         errorText = TextView(this).apply {
@@ -193,30 +159,14 @@ class LoginActivity : Activity() {
             setPadding(0, dp(4), 0, 0)
         }
 
-        serverButton = Button(this).apply {
-            stateListAnimator = null
-            text = "Server: ${session.serverUrl}"
-            textSize = 10.5f
-            setTextColor(Color.parseColor("#A9D8EA"))
-            background = rounded(Color.argb(90, 255, 255, 255), 10)
-            minimumHeight = 0
-            setOnClickListener { showServerDialog() }
-        }
-
         card.addView(usernameInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(5) })
-        card.addView(passwordInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(5) })
-        card.addView(gmInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(3) })
-        card.addView(termsRow)
+        card.addView(passwordInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(3) })
         card.addView(errorText, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         card.addView(buttonRow, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4) })
-        card.addView(serverButton, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            topMargin = dp(4)
-        })
 
         column.addView(card, LinearLayout.LayoutParams(dp(470), LinearLayout.LayoutParams.WRAP_CONTENT))
         val note = TextView(this).apply {
-            text = "Uang cuma didapat dari jual ikan dan hasil ladang. Gak ada top up, gak ada judi."
+            text = "Uang hanya didapat dari jual ikan dan hasil ladang. Tidak ada top up, tidak ada judi."
             textSize = 10.5f
             setTextColor(Color.parseColor("#BFE3F0"))
             gravity = Gravity.CENTER
@@ -244,72 +194,30 @@ class LoginActivity : Activity() {
         }
     }
 
-    private fun showTerms() {
-        AlertDialog.Builder(this)
-            .setTitle("Syarat & Ketentuan Mancing Perkoro")
-            .setMessage(
-                "1. Satu akun untuk satu orang. Nama Ko_Tetsoe khusus pemilik game.\n\n" +
-                    "2. Uang cuma bisa didapat dari jual ikan dan jual hasil ladang. Gak ada top up, gak ada beli koin, gak ada bonus harian.\n\n" +
-                    "3. Gak ada judi, kartu, atau permainan uang di game ini.\n\n" +
-                    "4. Jaga sopan santun di chat. GM bisa mute, kick, atau ban akun yang bikin rusuh.\n\n" +
-                    "5. Data akun (level, uang, ikan, item, teman, chat) disimpan di server game.\n\n" +
-                    "6. Akun yang melanggar bisa dibanned tanpa pemberitahuan dulu.\n\n" +
-                    "Main santai aja, bro. Ikan di kolam gak ke mana-mana."
-            )
-            .setPositiveButton("Ngerti") { d, _ ->
-                termsCheck.isChecked = true
-                d.dismiss()
-            }
-            .setNegativeButton("Tutup", null)
-            .show()
-    }
-
-    private fun showServerDialog() {
-        val input = EditText(this).apply {
-            setText(session.serverUrl)
-            setHint("https://nama-worker.workers.dev")
-            setSingleLine()
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Alamat server")
-            .setMessage("Isi alamat server Mancing Perkoro yang sudah di-deploy.")
-            .setView(input)
-            .setPositiveButton("Simpan") { _, _ ->
-                session.updateServerUrl(input.text.toString())
-                serverButton.text = "Server: ${session.serverUrl}"
-            }
-            .setNegativeButton("Batal", null)
-            .show()
-    }
-
     private fun submit(register: Boolean) {
         if (busy) return
         val username = usernameInput.text.toString().trim()
         val password = passwordInput.text.toString()
-        if (username.length < 3 || username.length > 16 || !username.matches(Regex("[A-Za-z0-9_]+"))) {
-            showError("Nama pancing 3-16 karakter, cuma huruf, angka, dan underscore.")
+        val usernameError = validateUsername(username)
+        if (usernameError != null) {
+            showError(usernameError)
             return
         }
-        if (password.length < 6) {
-            showError("Sandi minimal 6 karakter ya.")
+        if (password.length < 4) {
+            showError("password minimal 4 karakter")
             return
         }
-        if (register && !termsCheck.isChecked) {
-            showError("Centang dulu syarat & ketentuannya, bro.")
-            return
-        }
-        setBusy(true, if (register) "Bikin akun dulu..." else "Masuk ke kolam...")
-        val gmCode = gmInput.text.toString()
+        setBusy(true, if (register) "Membuat akun..." else "Masuk ke kolam...")
         io.execute {
             try {
                 val resp: JSONObject = if (register) {
-                    Api.register(session.serverUrl, username, password, termsCheck.isChecked, gmCode)
+                    Api.register(session.serverUrl, username, password)
                 } else {
                     Api.login(session.serverUrl, username, password)
                 }
                 val token = resp.optString("token")
                 val player = resp.optJSONObject("player")?.let { PlayerState.fromJson(it) } ?: PlayerState(username = username)
-                if (token.isBlank()) throw ApiException("Server gak ngasih sesi. Coba lagi ya.")
+                if (token.isBlank()) throw ApiException("Server tidak memberi sesi. Coba lagi.")
                 runOnUiThread {
                     if (isFinishing) return@runOnUiThread
                     session.adoptSession(username, token, player)
@@ -319,15 +227,22 @@ class LoginActivity : Activity() {
             } catch (e: ApiException) {
                 runOnUiThread {
                     setBusy(false, "")
-                    showError(e.message ?: "Gagal nyambung ke server.")
+                    showError(e.message ?: "Gagal terhubung ke server.")
                 }
             } catch (e: Exception) {
                 runOnUiThread {
                     setBusy(false, "")
-                    showError("Ada yang aneh pas nyambung. Coba lagi ya.")
+                    showError("Terjadi kesalahan saat terhubung. Coba lagi.")
                 }
             }
         }
+    }
+
+    private fun validateUsername(username: String): String? {
+        if (username.length < 3) return "username minimal 3 karakter"
+        if (username.length > 16) return "username maksimal 16 karakter"
+        if (!username.matches(Regex("[A-Za-z0-9_]+"))) return "username hanya boleh huruf, angka, dan garis bawah"
+        return null
     }
 
     private fun showError(msg: String) {
