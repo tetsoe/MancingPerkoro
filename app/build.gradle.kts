@@ -3,8 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val defaultServerUrl = (project.findProperty("mancing.serverUrl") as String?)
-    ?: "https://mancing-perkoro-server.tetsoe.workers.dev"
+val defaultServerUrl = "https://mancing-perkoro-server.mancingperkoro.workers.dev"
 
 android {
     namespace = "com.mancingperkoro.game"
@@ -14,8 +13,8 @@ android {
         applicationId = "com.mancingperkoro.game"
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "SERVER_URL", "\"$defaultServerUrl\"")
     }
