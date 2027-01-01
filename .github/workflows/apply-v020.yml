@@ -1,0 +1,37 @@
+name: Apply v0.2.0 tree
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/apply-v020.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download and verify tree archive
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/tree.tar.gz https://envs.sh/557RJ80q.gz
+          echo "1720cde0d403314c47df87c58b8f21fa800bfae5eb8f949fec3bf3dcf2490cf1  /tmp/tree.tar.gz" | sha256sum -c -
+
+      - name: Apply tree and push
+        run: |
+          set -euo pipefail
+          tar -xzf /tmp/tree.tar.gz -C .
+          git add -A
+          git config user.name tetsoe
+          git config user.email 168866581+tetsoe@users.noreply.github.com
+          git commit -m "Release v0.2.0: village world, main menu, maps, friends, shop, farm, house"
+          git push origin HEAD:main
