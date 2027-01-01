@@ -72,9 +72,10 @@ jobs:
             Mancing Perkoro ${{ github.ref_name }}, an online 2.5D fishing game for Android.
 
             - Package `com.mancingperkoro.game`, minSdk 28, targetSdk 35, landscape.
+            - Register with username and password only; the game opens at once. No email, no verification, no terms checkbox.
             - One shared pond: walk the dock, cast, wait for the bite, reel the fish in.
             - Catch fish, fill the basket, sell for money, watch your fishing level grow.
-            - Accounts and player data are stored on the Cloudflare server. When the server is unreachable the game keeps working offline and syncs after the next sign in.
+            - Accounts and player data are stored on the Cloudflare server. The server address is built in. When the server is unreachable the game keeps working offline and syncs after the next sign in.
             - Installable APK built by GitHub Actions from the tagged commit.
           files: MancingPerkoro.apk
           fail_on_unmatched_files: true

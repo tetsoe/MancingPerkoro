@@ -14,7 +14,6 @@ export const FISH = [
 ];
 
 export const USERNAME_RE = /^[A-Za-z0-9_]{3,16}$/;
-export const RESERVED_NAME = "ko_tetsoe";
 export const BASKET_BASE = 8;
 
 export function xpForNext(level) {
@@ -40,16 +39,13 @@ export function defaultPlayer() {
     basket: [],
     items: { "Umpan Cacing": 20, "Joran Bambu": 1 },
     rodName: "Joran Bambu",
-    gm: false,
     // Fields kept on the server for later milestones.
     farm: { plots: [], level: 1, xp: 0 },
     house: { items: [], wallpaper: "default", floor: "default" },
     look: { gender: "pria", shirt: 0, pants: 0, hair: 0, face: 0 },
     friends: [],
     partner: null,
-    title: "",
-    mutedUntil: 0,
-    banned: false
+    title: ""
   };
 }
 

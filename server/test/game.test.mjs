@@ -30,13 +30,12 @@ test("new player starts with nothing but a rod and bait", () => {
   assert.deepEqual(p.basket, []);
   assert.equal(p.items["Umpan Cacing"], 20);
   assert.equal(p.items["Joran Bambu"], 1);
-  assert.equal(p.gm, false);
   assert.equal(p.partner, null);
 });
 
 test("usernames are 3-16 letters, digits or underscore", () => {
   assert.ok(validateUsername("Budi_01"));
-  assert.ok(validateUsername("Ko_Tetsoe"));
+  assert.ok(validateUsername("Pemancing09"));
   assert.ok(!validateUsername("ab"));
   assert.ok(!validateUsername("nama yang ada spasi"));
   assert.ok(!validateUsername("nama-terlalu-panjang-sekali"));

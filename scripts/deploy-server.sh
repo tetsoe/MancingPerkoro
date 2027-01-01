@@ -18,4 +18,3 @@ npx wrangler deploy
 
 echo
 echo "Deployed. Open the URL printed above in a browser with /api/health to verify."
-echo "Then in the app, tap the Server button on the login screen and paste that URL."

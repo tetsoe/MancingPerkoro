@@ -15,5 +15,3 @@ new_sqlite_classes = ["PondRoom"]
 
 [vars]
 GAME_NAME = "Mancing Perkoro"
-# Optional: secret GM_PASSWORD is set with `npx wrangler secret put GM_PASSWORD`.
-# The owner account Ko_Tetsoe can only be registered when the code matches it.

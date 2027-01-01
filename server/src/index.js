@@ -3,7 +3,6 @@
 import { DurableObject } from "cloudflare:workers";
 import {
   FISH,
-  RESERVED_NAME,
   addCatch,
   applyXp,
   basketCapacity,
@@ -63,7 +62,7 @@ function publicPlayer(account) {
 }
 
 function validatePassword(password) {
-  return typeof password === "string" && password.length >= 6 && password.length <= 64;
+  return typeof password === "string" && password.length >= 4 && password.length <= 64;
 }
 
 export default {
@@ -119,31 +118,28 @@ export class PondRoom extends DurableObject {
     }
     const username = String(body.username || "").trim();
     const password = String(body.password || "");
-    const gmCode = String(body.gmCode || "");
+    if (typeof body.username !== "string" || username.length === 0) {
+      return json({ error: "username minimal 3 karakter" }, 400);
+    }
+    if (username.length < 3) {
+      return json({ error: "username minimal 3 karakter" }, 400);
+    }
+    if (username.length > 16) {
+      return json({ error: "username maksimal 16 karakter" }, 400);
+    }
     if (!validateUsername(username)) {
-      return json({ error: "Nama pancing 3-16 karakter, cuma huruf, angka, dan underscore." }, 400);
+      return json({ error: "username hanya boleh huruf, angka, dan garis bawah" }, 400);
     }
     if (!validatePassword(password)) {
-      return json({ error: "Sandi minimal 6 karakter ya." }, 400);
-    }
-    if (body.acceptTerms !== true) {
-      return json({ error: "Syarat dan ketentuan harus disetujui dulu." }, 400);
+      return json({ error: "password minimal 4 karakter" }, 400);
     }
     const key = username.toLowerCase();
     if (await this.ctx.storage.get(`acct:${key}`)) {
-      return json({ error: "Nama itu udah dipakai. Coba nama lain ya." }, 409);
-    }
-    const isOwnerName = key === RESERVED_NAME;
-    if (isOwnerName) {
-      const expected = this.env.GM_PASSWORD;
-      if (!expected || !timingSafeEqual(gmCode, expected)) {
-        return json({ error: "Nama Ko_Tetsoe khusus pemilik. Masukin kode GM yang benar." }, 403);
-      }
+      return json({ error: "username sudah dipakai" }, 409);
     }
     const salt = randomHex(16);
     const hash = await hashPassword(password, salt);
     const player = defaultPlayer();
-    player.gm = isOwnerName;
     const account = { username, salt, hash, createdAt: Date.now(), player };
     await this.ctx.storage.put(`acct:${key}`, account);
     await this.ctx.storage.put(`name:${key}`, username);
@@ -162,14 +158,11 @@ export class PondRoom extends DurableObject {
     const password = String(body.password || "");
     const account = await this.getAccount(username);
     if (!account) {
-      return json({ error: "Nama atau sandi salah." }, 401);
+      return json({ error: "username tidak ditemukan" }, 401);
     }
     const hash = await hashPassword(password, account.salt);
     if (!timingSafeEqual(hash, account.hash)) {
-      return json({ error: "Nama atau sandi salah." }, 401);
-    }
-    if (account.player.banned) {
-      return json({ error: "Akun ini dibanned. Hubungi GM kalau merasa salah." }, 403);
+      return json({ error: "password salah" }, 401);
     }
     const token = await this.issueToken(account);
     return json({ token, player: publicPlayer(account) });
@@ -209,7 +202,7 @@ export class PondRoom extends DurableObject {
     }
     const token = url.searchParams.get("token") || "";
     const account = await this.accountForToken(token);
-    if (!account || account.player.banned) {
+    if (!account) {
       // Close right away with a clear signal; clients fall back to offline mode.
       return new Response("Unauthorized", { status: 401 });
     }
@@ -218,7 +211,6 @@ export class PondRoom extends DurableObject {
     server.accept();
     const session = {
       username: account.username,
-      gm: account.player.gm === true,
       x: 850,
       y: 1055,
       d: 1,
@@ -233,8 +225,7 @@ export class PondRoom extends DurableObject {
     const others = [];
     for (const [ws, s] of this.sessions) {
       if (ws === server) continue;
-      const acc = await this.getAccount(s.username);
-      if (acc) others.push({ n: s.username, x: s.x, y: s.y, d: s.d, a: s.a, g: acc.player.gm === true });
+      others.push({ n: s.username, x: s.x, y: s.y, d: s.d, a: s.a });
     }
     server.send(JSON.stringify({
       t: "welcome",
@@ -295,7 +286,7 @@ export class PondRoom extends DurableObject {
         break;
       }
       case "say": {
-        // World and friend chat arrive in milestone 5; keep a simple rate limit now.
+        // World and friend chat arrive in a later milestone; keep a simple rate limit now.
         const now = Date.now();
         if (now - session.lastChatAt < 1500) return;
         session.lastChatAt = now;
@@ -313,7 +304,7 @@ export class PondRoom extends DurableObject {
       return;
     }
     const account = await this.getAccount(session.username);
-    if (!account || account.player.banned) return;
+    if (!account) return;
     const player = account.player;
     if (player.basket.length >= basketCapacity(player.level)) {
       ws.send(JSON.stringify({ t: "catch_failed", msg: "Keranjang penuh, bro. Jual dulu ah." }));
@@ -353,7 +344,7 @@ export class PondRoom extends DurableObject {
     if (this.sessions.size === 0) return;
     const players = [];
     for (const s of this.sessions.values()) {
-      players.push({ n: s.username, x: s.x, y: s.y, d: s.d, a: s.a, g: s.gm });
+      players.push({ n: s.username, x: s.x, y: s.y, d: s.d, a: s.a });
     }
     this.broadcast({ t: "players", players, online: this.sessions.size });
   }
@@ -372,4 +363,4 @@ function clampInt(value, min, max) {
 }
 
 // Exported for tests only; not used by the Worker itself.
-export const __test__ = { validateFish, RESERVED_NAME };
+export const __test__ = { validateFish };
