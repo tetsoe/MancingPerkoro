@@ -11,6 +11,7 @@ permissions:
 
 env:
   ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
 jobs:
   build:
@@ -30,7 +31,8 @@ jobs:
 
       - name: Install Android SDK components
         run: |
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
+          ls "$ANDROID_HOME/platform-tools" | head
 
       - name: Prepare debug keystore
         run: |
@@ -53,6 +55,20 @@ jobs:
           open(p,'w').write(s)
           PY
 
+      - name: Configure Godot editor settings
+        run: |
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.8.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "/home/runner/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
       - name: Install Godot
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -O /tmp/godot.zip
@@ -67,7 +83,6 @@ jobs:
           cd ~/.local/share/godot/export_templates/4.8.stable
           unzip -q /tmp/templates.tpz
           if [ -d templates ]; then mv templates/* . && rmdir templates; fi
-          ls -la
 
       - name: Import project
         run: |
