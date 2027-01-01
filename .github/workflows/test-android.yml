@@ -1,0 +1,15 @@
+name: Test Android SDK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - run: echo "ANDROID_HOME=$ANDROID_HOME"; ls $ANDROID_HOME/build-tools 2>/dev/null || echo "no build-tools"; ls $ANDROID_HOME/platforms 2>/dev/null || echo "no platforms"
