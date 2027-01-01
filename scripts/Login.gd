@@ -6,8 +6,10 @@ var status_label: Label
 
 func _ready() -> void:
 	_build_ui()
+	AudioManager.play_music("rollover1")
 
 func _build_ui() -> void:
+	# Background from asset, covered (not stretched flat)
 	var bg = TextureRect.new()
 	bg.texture = load("res://assets/tiles/grass.png")
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
