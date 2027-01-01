@@ -1,0 +1,2572 @@
+{
+ "frames": {
+  "tourist-idle-e-00": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-e-01": {
+   "frame": {
+    "x": 176,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-e-02": {
+   "frame": {
+    "x": 352,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-e-03": {
+   "frame": {
+    "x": 528,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-walk-e-00": {
+   "frame": {
+    "x": 704,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-e-01": {
+   "frame": {
+    "x": 880,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-e-02": {
+   "frame": {
+    "x": 1056,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-e-03": {
+   "frame": {
+    "x": 1232,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-e-04": {
+   "frame": {
+    "x": 1408,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-e-05": {
+   "frame": {
+    "x": 1584,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-e-06": {
+   "frame": {
+    "x": 1760,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-e-07": {
+   "frame": {
+    "x": 1936,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-idle-se-00": {
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-se-01": {
+   "frame": {
+    "x": 176,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-se-02": {
+   "frame": {
+    "x": 352,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-se-03": {
+   "frame": {
+    "x": 528,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-walk-se-00": {
+   "frame": {
+    "x": 704,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-se-01": {
+   "frame": {
+    "x": 880,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-se-02": {
+   "frame": {
+    "x": 1056,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-se-03": {
+   "frame": {
+    "x": 1232,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-se-04": {
+   "frame": {
+    "x": 1408,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-se-05": {
+   "frame": {
+    "x": 1584,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-se-06": {
+   "frame": {
+    "x": 1760,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-se-07": {
+   "frame": {
+    "x": 1936,
+    "y": 144,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-idle-s-00": {
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-s-01": {
+   "frame": {
+    "x": 176,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-s-02": {
+   "frame": {
+    "x": 352,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-s-03": {
+   "frame": {
+    "x": 528,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-walk-s-00": {
+   "frame": {
+    "x": 704,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-s-01": {
+   "frame": {
+    "x": 880,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-s-02": {
+   "frame": {
+    "x": 1056,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-s-03": {
+   "frame": {
+    "x": 1232,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-s-04": {
+   "frame": {
+    "x": 1408,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-s-05": {
+   "frame": {
+    "x": 1584,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-s-06": {
+   "frame": {
+    "x": 1760,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-s-07": {
+   "frame": {
+    "x": 1936,
+    "y": 288,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-idle-sw-00": {
+   "frame": {
+    "x": 0,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-sw-01": {
+   "frame": {
+    "x": 176,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-sw-02": {
+   "frame": {
+    "x": 352,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-sw-03": {
+   "frame": {
+    "x": 528,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-walk-sw-00": {
+   "frame": {
+    "x": 704,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-sw-01": {
+   "frame": {
+    "x": 880,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-sw-02": {
+   "frame": {
+    "x": 1056,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-sw-03": {
+   "frame": {
+    "x": 1232,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-sw-04": {
+   "frame": {
+    "x": 1408,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-sw-05": {
+   "frame": {
+    "x": 1584,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-sw-06": {
+   "frame": {
+    "x": 1760,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-sw-07": {
+   "frame": {
+    "x": 1936,
+    "y": 432,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-idle-w-00": {
+   "frame": {
+    "x": 0,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-w-01": {
+   "frame": {
+    "x": 176,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-w-02": {
+   "frame": {
+    "x": 352,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-w-03": {
+   "frame": {
+    "x": 528,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-walk-w-00": {
+   "frame": {
+    "x": 704,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-w-01": {
+   "frame": {
+    "x": 880,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-w-02": {
+   "frame": {
+    "x": 1056,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-w-03": {
+   "frame": {
+    "x": 1232,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-w-04": {
+   "frame": {
+    "x": 1408,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-w-05": {
+   "frame": {
+    "x": 1584,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-w-06": {
+   "frame": {
+    "x": 1760,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-w-07": {
+   "frame": {
+    "x": 1936,
+    "y": 576,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-idle-nw-00": {
+   "frame": {
+    "x": 0,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-nw-01": {
+   "frame": {
+    "x": 176,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-nw-02": {
+   "frame": {
+    "x": 352,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-nw-03": {
+   "frame": {
+    "x": 528,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-walk-nw-00": {
+   "frame": {
+    "x": 704,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-nw-01": {
+   "frame": {
+    "x": 880,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-nw-02": {
+   "frame": {
+    "x": 1056,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-nw-03": {
+   "frame": {
+    "x": 1232,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-nw-04": {
+   "frame": {
+    "x": 1408,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-nw-05": {
+   "frame": {
+    "x": 1584,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-nw-06": {
+   "frame": {
+    "x": 1760,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-nw-07": {
+   "frame": {
+    "x": 1936,
+    "y": 720,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-idle-n-00": {
+   "frame": {
+    "x": 0,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-n-01": {
+   "frame": {
+    "x": 176,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-n-02": {
+   "frame": {
+    "x": 352,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-n-03": {
+   "frame": {
+    "x": 528,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-walk-n-00": {
+   "frame": {
+    "x": 704,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-n-01": {
+   "frame": {
+    "x": 880,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-n-02": {
+   "frame": {
+    "x": 1056,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-n-03": {
+   "frame": {
+    "x": 1232,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-n-04": {
+   "frame": {
+    "x": 1408,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-n-05": {
+   "frame": {
+    "x": 1584,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-n-06": {
+   "frame": {
+    "x": 1760,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-n-07": {
+   "frame": {
+    "x": 1936,
+    "y": 864,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-idle-ne-00": {
+   "frame": {
+    "x": 0,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-ne-01": {
+   "frame": {
+    "x": 176,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-ne-02": {
+   "frame": {
+    "x": 352,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-idle-ne-03": {
+   "frame": {
+    "x": 528,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 250
+  },
+  "tourist-walk-ne-00": {
+   "frame": {
+    "x": 704,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-ne-01": {
+   "frame": {
+    "x": 880,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-ne-02": {
+   "frame": {
+    "x": 1056,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-ne-03": {
+   "frame": {
+    "x": 1232,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-ne-04": {
+   "frame": {
+    "x": 1408,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-ne-05": {
+   "frame": {
+    "x": 1584,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-ne-06": {
+   "frame": {
+    "x": 1760,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  },
+  "tourist-walk-ne-07": {
+   "frame": {
+    "x": 1936,
+    "y": 1008,
+    "w": 176,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 176,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 176,
+    "h": 144
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "duration": 100
+  }
+ },
+ "animations": {
+  "idle-e": [
+   "tourist-idle-e-00",
+   "tourist-idle-e-01",
+   "tourist-idle-e-02",
+   "tourist-idle-e-03"
+  ],
+  "walk-e": [
+   "tourist-walk-e-00",
+   "tourist-walk-e-01",
+   "tourist-walk-e-02",
+   "tourist-walk-e-03",
+   "tourist-walk-e-04",
+   "tourist-walk-e-05",
+   "tourist-walk-e-06",
+   "tourist-walk-e-07"
+  ],
+  "idle-se": [
+   "tourist-idle-se-00",
+   "tourist-idle-se-01",
+   "tourist-idle-se-02",
+   "tourist-idle-se-03"
+  ],
+  "walk-se": [
+   "tourist-walk-se-00",
+   "tourist-walk-se-01",
+   "tourist-walk-se-02",
+   "tourist-walk-se-03",
+   "tourist-walk-se-04",
+   "tourist-walk-se-05",
+   "tourist-walk-se-06",
+   "tourist-walk-se-07"
+  ],
+  "idle-s": [
+   "tourist-idle-s-00",
+   "tourist-idle-s-01",
+   "tourist-idle-s-02",
+   "tourist-idle-s-03"
+  ],
+  "walk-s": [
+   "tourist-walk-s-00",
+   "tourist-walk-s-01",
+   "tourist-walk-s-02",
+   "tourist-walk-s-03",
+   "tourist-walk-s-04",
+   "tourist-walk-s-05",
+   "tourist-walk-s-06",
+   "tourist-walk-s-07"
+  ],
+  "idle-sw": [
+   "tourist-idle-sw-00",
+   "tourist-idle-sw-01",
+   "tourist-idle-sw-02",
+   "tourist-idle-sw-03"
+  ],
+  "walk-sw": [
+   "tourist-walk-sw-00",
+   "tourist-walk-sw-01",
+   "tourist-walk-sw-02",
+   "tourist-walk-sw-03",
+   "tourist-walk-sw-04",
+   "tourist-walk-sw-05",
+   "tourist-walk-sw-06",
+   "tourist-walk-sw-07"
+  ],
+  "idle-w": [
+   "tourist-idle-w-00",
+   "tourist-idle-w-01",
+   "tourist-idle-w-02",
+   "tourist-idle-w-03"
+  ],
+  "walk-w": [
+   "tourist-walk-w-00",
+   "tourist-walk-w-01",
+   "tourist-walk-w-02",
+   "tourist-walk-w-03",
+   "tourist-walk-w-04",
+   "tourist-walk-w-05",
+   "tourist-walk-w-06",
+   "tourist-walk-w-07"
+  ],
+  "idle-nw": [
+   "tourist-idle-nw-00",
+   "tourist-idle-nw-01",
+   "tourist-idle-nw-02",
+   "tourist-idle-nw-03"
+  ],
+  "walk-nw": [
+   "tourist-walk-nw-00",
+   "tourist-walk-nw-01",
+   "tourist-walk-nw-02",
+   "tourist-walk-nw-03",
+   "tourist-walk-nw-04",
+   "tourist-walk-nw-05",
+   "tourist-walk-nw-06",
+   "tourist-walk-nw-07"
+  ],
+  "idle-n": [
+   "tourist-idle-n-00",
+   "tourist-idle-n-01",
+   "tourist-idle-n-02",
+   "tourist-idle-n-03"
+  ],
+  "walk-n": [
+   "tourist-walk-n-00",
+   "tourist-walk-n-01",
+   "tourist-walk-n-02",
+   "tourist-walk-n-03",
+   "tourist-walk-n-04",
+   "tourist-walk-n-05",
+   "tourist-walk-n-06",
+   "tourist-walk-n-07"
+  ],
+  "idle-ne": [
+   "tourist-idle-ne-00",
+   "tourist-idle-ne-01",
+   "tourist-idle-ne-02",
+   "tourist-idle-ne-03"
+  ],
+  "walk-ne": [
+   "tourist-walk-ne-00",
+   "tourist-walk-ne-01",
+   "tourist-walk-ne-02",
+   "tourist-walk-ne-03",
+   "tourist-walk-ne-04",
+   "tourist-walk-ne-05",
+   "tourist-walk-ne-06",
+   "tourist-walk-ne-07"
+  ]
+ },
+ "meta": {
+  "app": "https://vinish.dev/",
+  "version": "1.0",
+  "image": "tourist.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2112,
+   "h": 1152
+  },
+  "scale": "1",
+  "vinish": {
+   "cell": [
+    176,
+    144
+   ],
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5833
+   },
+   "directions": [
+    "e",
+    "se",
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne"
+   ],
+   "directionRule": "row d faces d x 45 degrees clockwise from east: e, se, s, sw, w, nw, n, ne",
+   "pixelsPerMetre": 64,
+   "cameraElevation": 50,
+   "fps": {
+    "idle": 4,
+    "walk": 10
+   }
+  }
+ }
+}
