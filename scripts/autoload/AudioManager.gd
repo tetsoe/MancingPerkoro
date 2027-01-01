@@ -77,12 +77,22 @@ func play_music(name: String) -> void:
 	if name == current_music:
 		return
 	current_music = name
-	var path = "res://assets/sounds/" + name + ".wav"
-	if not ResourceLoader.exists(path):
-		return
-	var stream = load(path)
+	var stream = null
+	for ext in ["ogg", "wav", "mp3"]:
+		var p = "res://assets/sounds/music/" + name + "." + ext
+		if ResourceLoader.exists(p):
+			stream = load(p)
+			break
+	if stream == null:
+		var fallback = "res://assets/sounds/" + name + ".wav"
+		if ResourceLoader.exists(fallback):
+			stream = load(fallback)
 	if stream == null:
 		return
+	if stream is AudioStreamOggVorbis:
+		stream.loop = true
+	elif stream is AudioStreamWAV:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	if music_tween and music_tween.is_valid():
 		music_tween.kill()
 	music_tween = create_tween()
