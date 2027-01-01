@@ -39,7 +39,7 @@ class GameSession(context: Context) {
         private set
     var stopped: Boolean = false
         private set
-    var serverUrl: String = prefs.getString(KEY_SERVER, null)?.takeIf { it.isNotBlank() } ?: BuildConfig.SERVER_URL
+    val serverUrl: String = BuildConfig.SERVER_URL
     var onEvent: ((Event) -> Unit)? = null
 
     private var token: String? = prefs.getString(KEY_TOKEN, null)
@@ -60,11 +60,6 @@ class GameSession(context: Context) {
         state.copyFrom(player)
         if (state.username.isBlank()) state.username = username
         savePlayer()
-    }
-
-    fun updateServerUrl(url: String) {
-        serverUrl = Api.normalizeBase(url)
-        prefs.edit().putString(KEY_SERVER, serverUrl).apply()
     }
 
     fun loadSavedPlayer(): Boolean {
@@ -238,7 +233,7 @@ class GameSession(context: Context) {
         emit(Event.Caught(fish, levels))
     }
 
-    /** Sells the whole basket. Online the server decides the amount. */
+    /** Sells every fish in the basket. */
     fun sellBasket() {
         if (online) {
             if (pendingSell) return
@@ -279,7 +274,6 @@ class GameSession(context: Context) {
         private const val PREFS = "mancing_perkoro"
         private const val KEY_TOKEN = "token"
         private const val KEY_USER = "user"
-        private const val KEY_SERVER = "server_url"
         private const val KEY_PLAYER = "player_json"
         private const val RETRY_MS = 5000L
     }
