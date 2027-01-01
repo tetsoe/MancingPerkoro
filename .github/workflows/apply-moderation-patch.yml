@@ -13,17 +13,27 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Apply patch
         run: |
           set -euo pipefail
           cat .patch/p0 .patch/p1 .patch/p2 .patch/p3 | base64 -d | gunzip > /tmp/all.patch
           git apply --whitespace=nowarn /tmp/all.patch
+          git checkout HEAD -- .github/workflows/release.yml
       - name: Commit and push
         run: |
           set -euo pipefail
           git config user.name "tetsoe"
           git config user.email "168866581+tetsoe@users.noreply.github.com"
           git add -A
-          git rm -r .patch .github/workflows/apply-moderation-patch.yml
+          git rm -r .patch
           git commit -m "Add pond chat, profiles and server-checked moderation for v0.1.2"
+          git show --stat --oneline HEAD
           git push origin HEAD:main
+      - name: Remove temporary workflow
+        if: always()
+        run: |
+          git pull --rebase origin main || true
+          git rm .github/workflows/apply-moderation-patch.yml || true
+          git commit -m "Remove temporary patch workflow" || true
+          git push origin HEAD:main || true
