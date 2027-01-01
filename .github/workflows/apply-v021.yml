@@ -41,6 +41,7 @@ jobs:
 
       - name: Push
         run: |
+          set +e
           cd $GITHUB_WORKSPACE
           echo "--- remote ---"
           git remote -v
