@@ -32,6 +32,20 @@ jobs:
             keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      - name: Patch export preset keystore
+        run: |
+          python3 - <<'PY'
+          p='export_presets.cfg'
+          s=open(p).read()
+          s=s.replace('keystore/debug=""','keystore/debug="/home/runner/.android/debug.keystore"')
+          s=s.replace('keystore/debug_user=""','keystore/debug_user="androiddebugkey"')
+          s=s.replace('keystore/debug_password=""','keystore/debug_password="android"')
+          s=s.replace('keystore/release=""','keystore/release="/home/runner/.android/debug.keystore"')
+          s=s.replace('keystore/release_user=""','keystore/release_user="androiddebugkey"')
+          s=s.replace('keystore/release_password=""','keystore/release_password="android"')
+          open(p,'w').write(s)
+          PY
+
       - name: Install Godot
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -O /tmp/godot.zip
