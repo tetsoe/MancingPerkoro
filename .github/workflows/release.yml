@@ -66,6 +66,8 @@ jobs:
           mkdir -p ~/.local/share/godot/export_templates/4.8.stable
           cd ~/.local/share/godot/export_templates/4.8.stable
           unzip -q /tmp/templates.tpz
+          if [ -d templates ]; then mv templates/* . && rmdir templates; fi
+          ls -la
 
       - name: Import project
         run: |
@@ -75,10 +77,9 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p build
-          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --export-release "Android" build/MancingPerkoro.apk > /tmp/export.log 2>&1
-          ec=$?
+          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --export-release "Android" build/MancingPerkoro.apk 2>&1 | tee /tmp/export.log | tail -n 60
+          ec=${PIPESTATUS[0]}
           echo "export_exit=$ec"
-          tail -n 50 /tmp/export.log
           exit $ec
 
       - name: Upload artifact
