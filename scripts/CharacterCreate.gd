@@ -7,6 +7,9 @@ var skin_idx := 0
 var hair_idx := 0
 var face_idx := 0
 var clothes_idx := 0
+var facing_idx := 0
+var facings := ["s", "e", "n", "w"]
+var hair_tints := [Color(0.4, 0.25, 0.15), Color(0.7, 0.5, 0.2), Color(0.1, 0.1, 0.1), Color(0.8, 0.3, 0.2)]
 var status_label: Label
 var skin_colors := [Color(1,0.85,0.7), Color(0.9,0.7,0.5), Color(0.7,0.5,0.35), Color(0.45,0.3,0.2)]
 var male_sprites := ["chef", "doctor", "firefighter", "mayor", "jogger"]
@@ -62,6 +65,11 @@ func _build_ui() -> void:
 	_add_option("Rambut", x0, 220, func(): _cycle("hair"))
 	_add_option("Wajah", x0, 275, func(): _cycle("face"))
 	_add_option("Baju", x0, 330, func(): _cycle("clothes"))
+
+	var rotate_btn = _make_button("Putar", Vector2(700, 110))
+	rotate_btn.size = Vector2(120, 34)
+	rotate_btn.pressed.connect(_rotate_facing)
+	add_child(rotate_btn)
 
 	status_label = Label.new()
 	status_label.position = Vector2(360, 395)
@@ -129,16 +137,23 @@ func _cycle(what: String) -> void:
 	_update_preview()
 	_update_option_values()
 
+func _rotate_facing() -> void:
+	facing_idx = (facing_idx + 1) % facings.size()
+	_update_preview()
+	_update_option_values()
+
 func _update_preview() -> void:
 	var sprites = _sprites()
-	var sprite_name = sprites[clothes_idx % sprites.size()]
+	var idx = (clothes_idx + hair_idx + face_idx) % sprites.size()
+	var sprite_name = sprites[idx]
 	GameState.character_sprite = sprite_name
 	var path = "res://assets/chars/" + sprite_name + ".tres"
 	var frames = load(path)
 	if frames and preview:
 		preview.sprite_frames = frames
-		preview.play("idle-s")
-	preview.modulate = skin_colors[skin_idx]
+		preview.play("idle-" + facings[facing_idx])
+	preview.modulate = skin_colors[skin_idx] * hair_tints[hair_idx]
+	preview.scale = Vector2(1.5 + face_idx * 0.1, 1.5 + face_idx * 0.1)
 
 func _make_button(text: String, pos: Vector2) -> Button:
 	var b = Button.new()
@@ -158,7 +173,7 @@ func _on_save() -> void:
 	GameState.face = face_idx
 	GameState.clothes = clothes_idx
 	var sprites = _sprites()
-	GameState.character_sprite = sprites[clothes_idx % sprites.size()]
+	GameState.character_sprite = sprites[(clothes_idx + hair_idx + face_idx) % sprites.size()]
 	var payload = {
 		"token": GameState.token,
 		"username": GameState.player_name,
