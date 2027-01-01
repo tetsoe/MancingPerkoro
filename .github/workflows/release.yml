@@ -9,6 +9,9 @@ on:
 permissions:
   contents: write
 
+env:
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,14 +25,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-
       - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses 1>/dev/null
+        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
 
       - name: Install Android SDK components
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+        run: |
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" >/dev/null 2>&1 || true
+          echo "platforms:"; ls "$ANDROID_HOME/platforms" || true
+          echo "build-tools:"; ls "$ANDROID_HOME/build-tools" || true
 
       - name: Prepare debug keystore
         run: |
@@ -68,13 +71,18 @@ jobs:
 
       - name: Import project
         run: |
-          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --import . || true
+          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --import . >/tmp/import.log 2>&1 || true
+          tail -n 5 /tmp/import.log
 
       - name: Export APK
         run: |
           set -o pipefail
           mkdir -p build
-          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --export-release "Android" build/MancingPerkoro.apk 2>&1 | tail -n 60
+          /tmp/godot/Godot_v4.8-stable_linux.x86_64 --headless --export-release "Android" build/MancingPerkoro.apk > /tmp/export.log 2>&1
+          ec=$?
+          echo "export_exit=$ec"
+          grep -iE "error|fail|not found|invalid|unable" /tmp/export.log | tail -n 40
+          exit $ec
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
