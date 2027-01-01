@@ -31,8 +31,7 @@ object Protocol {
                     x = o.optDouble("x", 850.0).toFloat(),
                     y = o.optDouble("y", 1055.0).toFloat(),
                     dir = o.optInt("d", 0),
-                    act = o.optInt("a", 0),
-                    gm = o.optBoolean("g", false)
+                    act = o.optInt("a", 0)
                 )
             )
         }

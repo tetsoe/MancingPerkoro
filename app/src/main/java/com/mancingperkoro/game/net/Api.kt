@@ -29,12 +29,10 @@ object Api {
         return "$wsBase/ws?token=${java.net.URLEncoder.encode(token, "UTF-8")}"
     }
 
-    fun register(base: String, username: String, password: String, terms: Boolean, gmCode: String): JSONObject {
+    fun register(base: String, username: String, password: String): JSONObject {
         val body = JSONObject()
             .put("username", username)
             .put("password", password)
-            .put("acceptTerms", terms)
-        if (gmCode.isNotBlank()) body.put("gmCode", gmCode.trim())
         return post("${normalizeBase(base)}/api/register", body)
     }
 
@@ -59,14 +57,14 @@ object Api {
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
             val text = stream?.bufferedReader()?.use(BufferedReader::readText).orEmpty()
             val json = if (text.isBlank()) JSONObject() else JSONObject(text)
-            if (code !in 200..299) throw ApiException(json.optString("error", "Server lagi bermasalah (kode $code)."))
+            if (code !in 200..299) throw ApiException(json.optString("error", "Server sedang bermasalah (kode $code)."))
             return json
         } catch (e: ApiException) {
             throw e
         } catch (e: IOException) {
-            throw ApiException("Gak bisa nyambung ke server. Cek internet kamu ya.")
+            throw ApiException("Tidak bisa terhubung ke server. Periksa koneksi internet kamu.")
         } catch (e: Exception) {
-            throw ApiException("Balasan server gak kebaca. Coba lagi ya.")
+            throw ApiException("Balasan server tidak terbaca. Coba lagi.")
         } finally {
             conn?.disconnect()
         }

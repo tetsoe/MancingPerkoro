@@ -8,7 +8,6 @@ import com.mancingperkoro.game.net.Protocol
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,7 +15,7 @@ import org.junit.Test
 class ProtocolTest {
     @Test
     fun playerStateSurvivesJsonRoundTrip() {
-        val s = PlayerState(username = "Ko_Tetsoe", level = 4, xp = 33, money = 1240, isGm = true)
+        val s = PlayerState(username = "Budi_01", level = 4, xp = 33, money = 1240)
         s.basket.add(FishCatch("badut", "Ikan Badut", 1.05, 112, 40, "Langka"))
         s.items["Umpan Cacing"] = 18
         s.items["Joran Bambu"] = 1
@@ -25,7 +24,6 @@ class ProtocolTest {
         assertEquals(s.level, copy.level)
         assertEquals(s.xp, copy.xp)
         assertEquals(s.money, copy.money)
-        assertTrue(copy.isGm)
         assertEquals(1, copy.basket.size)
         assertEquals("Ikan Badut", copy.basket[0].name)
         assertEquals(1.05, copy.basket[0].weightKg, 0.0001)
@@ -37,16 +35,16 @@ class ProtocolTest {
         val you = PlayerState(username = "Budi", level = 2, xp = 10, money = 300).toJson()
         val players = JSONArray()
             .put(JSONObject().put("n", "Sari").put("x", 800).put("y", 900).put("d", 1).put("a", 0))
-            .put(JSONObject().put("n", "Ko_Tetsoe").put("x", 850).put("y", 1000).put("d", -1).put("a", 2).put("g", true))
+            .put(JSONObject().put("n", "Andi_Mancing").put("x", 850).put("y", 1000).put("d", -1).put("a", 2))
         val msg = JSONObject().put("t", "welcome").put("you", you).put("players", players).put("online", 3)
         val w = Protocol.parseWelcome(msg)
         assertNotNull(w.player)
         assertEquals("Budi", w.player!!.username)
         assertEquals(3, w.online)
         assertEquals(2, w.players.size)
-        val gm = w.players.first { it.name == "Ko_Tetsoe" }
-        assertTrue(gm.gm)
-        assertEquals(2, gm.act)
+        val other = w.players.first { it.name == "Andi_Mancing" }
+        assertEquals(2, other.act)
+        assertEquals(-1, other.dir)
     }
 
     @Test
@@ -78,7 +76,6 @@ class ProtocolTest {
         val list = Protocol.parsePlayers(JSONArray().put(JSONObject()))
         assertEquals(1, list.size)
         assertEquals("Pemancing", list[0].name)
-        assertFalse(list[0].gm)
         assertTrue(list[0].y > 0f)
         assertEquals(RemotePlayer("x", 1f, 2f).name, list[0].let { "x" })
     }
