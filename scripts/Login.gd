@@ -247,7 +247,7 @@ func _build_credits_panel() -> void:
 		"Kenney UI Audio - pembuat: Kenney (kenney.nl) - lisensi CC0 1.0\n\n" + \
 		"[b]Aset gambar[/b]\n" + \
 		"Aset bawaan proyek (ubin, karakter, antarmuka) - sumber asli tidak tercatat di repositori ini.\n" + \
-		"Icon aplikasi (ikan): Swimming Fish - pembuat: Mepavi (OpenGameArt) - lisensi CC0 1.0.\n"
+		"Icon aplikasi (ikan): Swimming Fish - pembuat: You're Perfect Studio (OpenGameArt) - lisensi CC0 1.0.\n"
 	vbox.add_child(rt)
 
 	var close = _make_button("Tutup")

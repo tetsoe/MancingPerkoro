@@ -361,7 +361,7 @@ func _build_ui() -> void:
 	back_btn.text = "Keluar"
 	back_btn.position = Vector2(100, 490)
 	back_btn.size = Vector2(80, 40)
-	back_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/Login.tscn"))
+	back_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/Main.tscn"))
 	add_child(back_btn)
 
 	var set_btn = Button.new()

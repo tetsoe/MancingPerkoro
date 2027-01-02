@@ -38,7 +38,7 @@ OpenGameArt.org dan disimpan di `assets/sounds/music/`.
 ## Icon aplikasi
 
 - Judul: Swimming Fish
-- Pembuat: Mepavi (OpenGameArt)
+- Pembuat: You're Perfect Studio (OpenGameArt)
 - Sumber: https://opengameart.org/content/swimming-fish
 - Lisensi: CC0 1.0 Universal
 - Dipakai untuk: icon launcher aplikasi Android (gambar ikan).
