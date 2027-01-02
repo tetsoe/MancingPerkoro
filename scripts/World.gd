@@ -305,10 +305,6 @@ func _build_ui() -> void:
 	prof_btn.text = "Profil"
 	prof_btn.position = Vector2(10, 55)
 	prof_btn.size = Vector2(90, 40)
-	var prof_tex = load("res://assets/ui/button-blue-normal.png")
-	if prof_tex:
-		prof_btn.icon = prof_tex
-		prof_btn.expand_icon = true
 	prof_btn.pressed.connect(_toggle_profile)
 	add_child(prof_btn)
 
@@ -316,10 +312,6 @@ func _build_ui() -> void:
 	app_btn.text = "Ganti"
 	app_btn.position = Vector2(10, 100)
 	app_btn.size = Vector2(90, 40)
-	var abt = load("res://assets/ui/button-blue-normal.png")
-	if abt:
-		app_btn.icon = abt
-		app_btn.expand_icon = true
 	app_btn.pressed.connect(_toggle_appearance)
 	add_child(app_btn)
 
@@ -327,10 +319,6 @@ func _build_ui() -> void:
 	map_btn.text = "Peta"
 	map_btn.position = Vector2(850, 10)
 	map_btn.size = Vector2(90, 40)
-	var mbt = load("res://assets/ui/button-blue-normal.png")
-	if mbt:
-		map_btn.icon = mbt
-		map_btn.expand_icon = true
 	map_btn.pressed.connect(_toggle_map_menu)
 	add_child(map_btn)
 
@@ -338,10 +326,6 @@ func _build_ui() -> void:
 	fish_btn.text = "Mancing"
 	fish_btn.position = Vector2(850, 60)
 	fish_btn.size = Vector2(90, 40)
-	var fbt = load("res://assets/ui/button-blue-normal.png")
-	if fbt:
-		fish_btn.icon = fbt
-		fish_btn.expand_icon = true
 	fish_btn.pressed.connect(_on_fish_button)
 	add_child(fish_btn)
 
@@ -349,10 +333,6 @@ func _build_ui() -> void:
 	shop_btn.text = "Toko"
 	shop_btn.position = Vector2(850, 110)
 	shop_btn.size = Vector2(90, 40)
-	var sbt = load("res://assets/ui/button-blue-normal.png")
-	if sbt:
-		shop_btn.icon = sbt
-		shop_btn.expand_icon = true
 	shop_btn.pressed.connect(_toggle_shop)
 	add_child(shop_btn)
 
@@ -360,10 +340,6 @@ func _build_ui() -> void:
 	inv_btn.text = "Tas"
 	inv_btn.position = Vector2(850, 160)
 	inv_btn.size = Vector2(90, 40)
-	var ibt = load("res://assets/ui/button-blue-normal.png")
-	if ibt:
-		inv_btn.icon = ibt
-		inv_btn.expand_icon = true
 	inv_btn.pressed.connect(_toggle_inventory)
 	add_child(inv_btn)
 
@@ -371,10 +347,6 @@ func _build_ui() -> void:
 	chat_btn.text = "Chat"
 	chat_btn.position = Vector2(850, 210)
 	chat_btn.size = Vector2(90, 40)
-	var cbt = load("res://assets/ui/button-blue-normal.png")
-	if cbt:
-		chat_btn.icon = cbt
-		chat_btn.expand_icon = true
 	chat_btn.pressed.connect(_toggle_chat)
 	add_child(chat_btn)
 
@@ -948,7 +920,7 @@ func _populate_shop() -> void:
 	for c in vbox.get_children():
 		c.queue_free()
 	var shop_items = [
-		{"kind": "rod", "id": "Joran Bambu", "name": "Joran Bambu", "price": 0, "gender": "all", "icon": "res://assets/ui/button-blue-normal.png"},
+		{"kind": "rod", "id": "Joran Bambu", "name": "Joran Bambu", "price": 0, "gender": "all", "icon": "res://assets/tiles/grass-tuft.png"},
 		{"kind": "bait", "id": "Umpan Cacing", "name": "Umpan Cacing", "price": 20, "gender": "all", "icon": "res://assets/tiles/grass-tuft.png"},
 		{"kind": "clothes", "id": "biru", "name": "Baju Biru", "price": 80, "gender": "male", "icon": "res://assets/chars/doctor.png"},
 		{"kind": "clothes", "id": "kuning", "name": "Baju Kuning", "price": 160, "gender": "female", "icon": "res://assets/chars/gardener.png"},
