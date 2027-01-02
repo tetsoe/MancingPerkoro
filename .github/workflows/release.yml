@@ -119,7 +119,7 @@ jobs:
         with:
           files: build/MancingPerkoro.apk
           body: |
-            Rilis v0.2.4 Mancing Perkoro.
+            Rilis v0.2.5 Mancing Perkoro.
 
             Yang baru:
             - Login dan daftar dirapikan

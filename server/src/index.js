@@ -1,4 +1,4 @@
-// Mancing Perkoro server v0.2.4: one Worker, one account room (PondRoom) and
+// Mancing Perkoro server v0.2.5: one Worker, one account room (PondRoom) and
 // one room Durable Object per map/pond area (MapRoom).
 import { DurableObject } from "cloudflare:workers";
 import {
@@ -139,7 +139,7 @@ export default {
       return json({
         ok: true,
         game: "Mancing Perkoro",
-        version: "0.2.4",
+        version: "0.2.5",
         region: REGION,
         fish: FISH.length,
         maps: MAP_IDS.length

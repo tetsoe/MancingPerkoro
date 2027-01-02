@@ -67,7 +67,7 @@ func _build_ui() -> void:
 	_add_option("Wajah", x0, 275, func(): _cycle("face"))
 	_add_option("Baju", x0, 330, func(): _cycle("clothes"))
 
-	var rotate_btn = _make_button("Putar", Vector2(700, 110))
+	var rotate_btn = _make_button("Putar", Vector2(820, 110))
 	rotate_btn.size = Vector2(120, 34)
 	rotate_btn.pressed.connect(_rotate_facing)
 	add_child(rotate_btn)
