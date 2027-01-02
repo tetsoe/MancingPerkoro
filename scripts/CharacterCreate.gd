@@ -161,10 +161,6 @@ func _make_button(text: String, pos: Vector2) -> Button:
 	b.text = text
 	b.position = pos
 	b.size = Vector2(150, 40)
-	var tex = load("res://assets/ui/button-blue-normal.png")
-	if tex:
-		b.icon = tex
-		b.expand_icon = true
 	return b
 
 func _on_save() -> void:

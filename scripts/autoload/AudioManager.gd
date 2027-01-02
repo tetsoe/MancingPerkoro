@@ -93,6 +93,7 @@ func play_music(name: String) -> void:
 		stream.loop = true
 	elif stream is AudioStreamWAV:
 		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	# fade out then swap
 	if music_tween and music_tween.is_valid():
 		music_tween.kill()
 	music_tween = create_tween()
