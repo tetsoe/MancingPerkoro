@@ -119,11 +119,11 @@ jobs:
         with:
           files: build/MancingPerkoro.apk
           body: |
-            Rilis v0.2.3 Mancing Perkoro.
+            Rilis v0.2.4 Mancing Perkoro.
 
             Yang baru:
-            - Login dan daftar diperbaiki
-            - Tampilan semua layar dirapikan
+            - Login dan daftar dirapikan
+            - Tampilan semua layar dirapikan dengan aset gambar
             - Kredit developer Ko Tetsoe dan aset pihak ketiga
             - Uang hanya dari jual ikan dan jual panen
         env:
