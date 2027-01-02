@@ -119,14 +119,12 @@ jobs:
         with:
           files: build/MancingPerkoro.apk
           body: |
-            Rilis v0.2.1 Mancing Perkoro.
+            Rilis v0.2.3 Mancing Perkoro.
 
-            Fitur utama:
-            - Buat karakter saat daftar dengan pilihan gender, kulit, rambut, wajah, baju
-            - Sprite karakter utuh 4 arah dengan animasi jalan
-            - Peta kolam, kota, ladang dengan aset
-            - Menu peta untuk pindah area
-            - Chat, toko, inventory
-            - Suara dan animasi
+            Yang baru:
+            - Login dan daftar diperbaiki
+            - Tampilan semua layar dirapikan
+            - Kredit developer Ko Tetsoe dan aset pihak ketiga
+            - Uang hanya dari jual ikan dan jual panen
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
