@@ -1,4 +1,4 @@
-// Mancing Perkoro server v0.2.0: one Worker, one account room (PondRoom) and
+// Mancing Perkoro server v0.2.2: one Worker, one account room (PondRoom) and
 // one room Durable Object per map/pond area (MapRoom).
 import { DurableObject } from "cloudflare:workers";
 import {
@@ -139,7 +139,7 @@ export default {
       return json({
         ok: true,
         game: "Mancing Perkoro",
-        version: "0.2.1",
+        version: "0.2.2",
         region: REGION,
         fish: FISH.length,
         maps: MAP_IDS.length
@@ -743,7 +743,7 @@ function dmKey(a, b) {
 export class MapRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    /** @type {Map<WebSocket, {username: string, gm: boolean, title: string, look: object, x: number, y: number, d: number, a: number, lastCatchAt: number, lastMoveAt: number, lastChatAt: number, lastPosSave: number, map: string}>} */
+    /** @type {Map<WebSocket, {username: string, gm: boolean, title: string, look: object, x: number, y: number, d: number, a: number, lastCatchAt: number, lastMoveAt: number, lastPosSave: number, map: string}>} */
     this.sessions = new Map();
     this.dirty = false;
     this.lastBroadcast = 0;
@@ -985,6 +985,9 @@ export class MapRoom extends DurableObject {
       }
     }
     if (!this.dirty) return;
+    this.dirty = false;
+    if (this.sessions.size === 0) return;
+    if (now - this.lastBroadcast < 100) return;
     this.dirty = false;
     if (this.sessions.size === 0) return;
     if (now - this.lastBroadcast < 100) return;
