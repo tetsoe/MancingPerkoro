@@ -45,9 +45,14 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
-function corsHeaders(env) {
+function corsHeaders(env, request) {
+  const origin = request ? (request.headers.get("Origin") || "") : "";
+  let allow = env.ALLOWED_ORIGIN || "https://tetsoe.github.io";
+  if (!env.ALLOWED_ORIGIN && (origin === "http://localhost" || origin.startsWith("http://localhost:") || origin === "http://127.0.0.1" || origin.startsWith("http://127.0.0.1:"))) {
+    allow = origin;
+  }
   return {
-    "access-control-allow-origin": env.ALLOWED_ORIGIN || "*",
+    "access-control-allow-origin": allow,
     "access-control-allow-headers": "content-type",
     "access-control-allow-methods": "GET,POST,OPTIONS"
   };
@@ -132,8 +137,9 @@ function normalizePlayer(account) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const ch = corsHeaders(env, request);
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders(env) });
+      return new Response(null, { status: 204, headers: ch });
     }
     if (url.pathname === "/api/health") {
       return json({
@@ -143,20 +149,26 @@ export default {
         region: REGION,
         fish: FISH.length,
         maps: MAP_IDS.length
-      }, 200, corsHeaders(env));
+      }, 200, ch);
     }
     if (url.pathname.startsWith("/api/")) {
       const stub = env.ROOM.get(env.ROOM.idFromName(AUTH_ID), { locationHint: REGION });
-      return stub.fetch(request);
+      const res = await stub.fetch(request);
+      const headers = new Headers(res.headers);
+      for (const [k, v] of Object.entries(ch)) headers.set(k, v);
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
     }
     if (url.pathname === "/ws") {
       const map = url.searchParams.get("map") || "kolam-1";
-      if (!MAP_IDS.includes(map)) return json({ error: "Peta tidak dikenal." }, 404);
+      if (!MAP_IDS.includes(map)) return json({ error: "Peta tidak dikenal." }, 404, ch);
       const id = env.MAPROOM.idFromName(map);
       const room = env.MAPROOM.get(id, { locationHint: REGION });
-      return room.fetch(request);
+      const res = await room.fetch(request);
+      const headers = new Headers(res.headers);
+      for (const [k, v] of Object.entries(ch)) headers.set(k, v);
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
     }
-    return json({ ok: true, service: "mancing-perkoro-server" }, 200, corsHeaders(env));
+    return json({ ok: true, service: "mancing-perkoro-server" }, 200, ch);
   }
 };
 
