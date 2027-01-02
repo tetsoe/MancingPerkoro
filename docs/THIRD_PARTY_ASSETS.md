@@ -1,42 +1,49 @@
-# Aset Pihak Ketiga - Mancing Perkoro
+# Aset Pihak Ketiga — Mancing Perkoro
 
-Dokumen ini mencatat seluruh aset pihak ketiga yang dipakai dalam game Mancing Perkoro.
+Dokumen ini mencatat semua aset pihak ketiga yang dipakai di Mancing Perkoro,
+lengkap dengan judul, pembuat, sumber, dan lisensi. Aset ini bukan bagian dari
+lisensi MIT kode permainan.
 
-## Musik Latar
+## Musik latar (Bagian 8)
 
-1. Menu Chill Music
-   - Pembuat: GarageBand
-   - Sumber: https://opengameart.org/content/menu-chill-music
-   - Lisensi: CC0 1.0 (Public Domain)
-   - Digunakan untuk: layar login
+Keempat track berikut dipakai sebagai musik latar. Semua CC0 1.0 Universal
+(domain publik), boleh dipakai komersial, tidak wajib atribusi. Diunduh dari
+OpenGameArt.org dan disimpan di `assets/sounds/music/`.
 
-2. Feel good slow ambient track with a beat
-   - Pembuat: annandistance
-   - Sumber: https://opengameart.org/content/feel-good-slow-ambient-track-with-a-beat
-   - Lisensi: CC0 1.0 (Public Domain)
-   - Digunakan untuk: kolam
+| # | Judul track | Pembuat | Sumber | Lisensi | Dipakai untuk |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Menu Chill Music (`menu_chill.wav`) | Penulis GarageBand (akun OpenGameArt) | https://opengameart.org/content/menu-chill-music | CC0 1.0 | Layar login |
+| 2 | Feel good slow ambient track with a beat (`ambienttrack.ogg`) | annandistance | https://opengameart.org/content/feel-good-slow-ambient-track-with-a-beat | CC0 1.0 | Kolam |
+| 3 | Cool City (`cool_city_bpm124.ogg`) | MintoDog | https://opengameart.org/content/cool-city | CC0 1.0 | Kota |
+| 4 | Flowerbed Fields [Loop] (`flowerbed_fields.ogg`) | Zane Little Music | https://opengameart.org/content/flowerbed-fields-loop | CC0 1.0 | Ladang |
 
-3. Cool City
-   - Pembuat: MintoDog
-   - Sumber: https://opengameart.org/content/cool-city
-   - Lisensi: CC0 1.0 (Public Domain)
-   - Digunakan untuk: kota
+## Efek suara
 
-4. Flowerbed Fields [Loop]
-   - Pembuat: Zane Little Music
-   - Sumber: https://opengameart.org/content/flowerbed-fields-loop
-   - Lisensi: CC0 1.0 (Public Domain)
-   - Digunakan untuk: ladang
+- Judul: Kenney UI Audio
+- Pembuat: Kenney (kenney.nl)
+- Sumber: https://kenney.nl/assets/ui-audio
+- Lisensi: CC0 1.0 Universal
+- Dipakai untuk: semua efek suara (tarik joran, ikan kena pancing, dapat ikan,
+  beli item, jual ikan, panen, buka/tutup menu, pesan chat masuk).
+- Berkas: `assets/sounds/*.wav` (click, switch, rollover, mouseclick, dan sejenisnya).
 
-## Efek Suara
+## Aset gambar
 
-- Kenney UI Audio
-  - Pembuat: Kenney (kenney.nl)
-  - Sumber: https://kenney.nl/assets/ui-audio
-  - Lisensi: CC0 1.0 (Public Domain)
+- Judul: Aset bawaan proyek (ubin, karakter, antarmuka)
+- Pembuat: penyedia aset bawaan proyek (sumber asli tidak tercatat di repositori ini)
+- Sumber: folder `assets/tiles`, `assets/chars`, `assets/ui`
+- Lisensi: disertakan bersama proyek; tidak tercakup lisensi MIT
+- Catatan: kode hanya menempatkan, menggerakkan, dan menyusun gambar serta menulis teks.
 
-## Aset Gambar
+## Icon aplikasi
 
-- Aset bawaan proyek (ubin, karakter, antarmuka)
-  - Sumber asli tidak tercatat di repositori ini.
-  - Hak cipta sepenuhnya milik pengembang (Ko Tetsoe) untuk aset buatan sendiri.
+- Judul: Swimming Fish
+- Pembuat: Mepavi (OpenGameArt)
+- Sumber: https://opengameart.org/content/swimming-fish
+- Lisensi: CC0 1.0 Universal
+- Dipakai untuk: icon launcher aplikasi Android (gambar ikan).
+
+## Musik (riwayat)
+
+Sebelum Bagian 8, musik latar memakai loop WAV pendek dari folder efek suara.
+Setelah Bagian 8, loop tersebut diganti empat track CC0 di atas.
